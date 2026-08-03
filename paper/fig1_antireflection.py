@@ -8,11 +8,13 @@ Produces a two-panel publication figure:
 Output: fig1_antireflection.pdf  +  fig1_antireflection.png
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
+import matplotlib.pyplot as plt
+
 from cuda_thinfilm import ThinFilmStack
 
 # ── Style ────────────────────────────────────────────────────────────────────

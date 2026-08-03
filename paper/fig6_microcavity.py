@@ -8,11 +8,13 @@ Two-panel figure:
 Output: fig6_microcavity.pdf  +  fig6_microcavity.png
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.pyplot as plt
+
 from cuda_thinfilm import ThinFilmStack
 
 plt.rcParams.update({
@@ -135,7 +137,7 @@ if not np.isnan(fwhm):
 
 ax1.set_xlabel("Wavelength (nm)")
 ax1.set_ylabel("Transmittance / Reflectance (%)")
-ax1.set_title(f"(a)", loc="center", y=-0.25)
+ax1.set_title("(a)", loc="center", y=-0.25)
 ax1.set_xlim(wavelengths[0], wavelengths[-1])
 ax1.set_ylim(-2, 105)
 ax1.legend(loc="upper left", framealpha=0.9)
@@ -163,7 +165,7 @@ ax2.axvspan(cavity_start, cavity_end, color="#27ae60", alpha=0.18,
             label=f"Cavity spacer ({d_C:.0f} nm)")
 ax2.set_xlabel("Depth z (nm)")
 ax2.set_ylabel("Normalized field intensity |E(z)|²")
-ax2.set_title(f"(b)", loc="center", y=-0.25)
+ax2.set_title("(b)", loc="center", y=-0.25)
 ax2.set_xlim(z.min(), z.max())
 ax2.set_ylim(bottom=0)
 

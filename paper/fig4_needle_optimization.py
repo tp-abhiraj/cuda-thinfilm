@@ -8,11 +8,13 @@ Two-panel figure:
 Output: fig4_needle_optimization.pdf  +  fig4_needle_optimization.png
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from cuda_thinfilm import ThinFilmStack, SpectralTarget, MeritFunction, needle_optimization
+
+from cuda_thinfilm import MeritFunction, SpectralTarget, ThinFilmStack, needle_optimization
 
 plt.rcParams.update({
     "font.family": "serif",

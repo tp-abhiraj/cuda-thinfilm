@@ -8,10 +8,12 @@ Two-panel figure:
 Output: fig5_coherence.pdf  +  fig5_coherence.png
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
 from cuda_thinfilm import ThinFilmStack
 
 plt.rcParams.update({

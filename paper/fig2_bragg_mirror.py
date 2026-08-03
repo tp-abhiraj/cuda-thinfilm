@@ -8,11 +8,13 @@ Two-panel figure:
 Output: fig2_bragg_mirror.pdf  +  fig2_bragg_mirror.png
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.pyplot as plt
+
 from cuda_thinfilm import ThinFilmStack
 
 plt.rcParams.update({
@@ -92,7 +94,7 @@ ax1.annotate(f"$\\lambda_0$ = {lambda_0:.0f} nm", xy=(lambda_0, 50),
              arrowprops=dict(arrowstyle="-", color="#aaaaaa", lw=0.7))
 ax1.set_xlabel("Wavelength (nm)")
 ax1.set_ylabel("Reflectance / Transmittance (%)")
-ax1.set_title(f"(a)", loc="center", y=-0.25)
+ax1.set_title("(a)", loc="center", y=-0.25)
 ax1.set_xlim(wavelengths[0], wavelengths[-1])
 ax1.set_ylim(-2, 105)
 ax1.legend(loc="lower right", framealpha=0.9)
@@ -108,7 +110,7 @@ for i in range(2 * n_periods):
 ax2.plot(z, field, color="#c0392b", lw=1.6, label="|E(z)|²")
 ax2.set_xlabel("Depth z (nm)")
 ax2.set_ylabel("Normalized field intensity |E(z)|²")
-ax2.set_title(f"(b)", loc="center", y=-0.25)
+ax2.set_title("(b)", loc="center", y=-0.25)
 ax2.set_xlim(z.min(), z.max())
 ax2.set_ylim(bottom=0)
 
