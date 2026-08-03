@@ -1,9 +1,12 @@
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 
 import time
+
 import numpy as np
+
 from cuda_thinfilm import ThinFilmStack
 from cuda_thinfilm.engine import CUDA_AVAILABLE
 
@@ -23,7 +26,6 @@ def build_stack(backend):
 
     # Initial 20-layer design
     for i in range(20):
-
         material = "TiO2" if i % 2 == 0 else "SiO2"
 
         stack.add_layer(
@@ -63,7 +65,6 @@ def run_optimization_benchmark():
     ]
 
     for task_name, method_name in tasks:
-
         print(f"Task: {task_name}")
 
         #
@@ -72,19 +73,16 @@ def run_optimization_benchmark():
         stack_cpu = build_stack("cpu")
 
         if hasattr(stack_cpu, method_name):
-
             method_cpu = getattr(stack_cpu, method_name)
 
             if method_name == "refine":
-
-                cpu_time = benchmark(
-                    lambda: method_cpu(target="anti_reflection", maxiter=50)
-                )
+                cpu_time = benchmark(lambda: method_cpu(target="anti_reflection", maxiter=50))
 
                 evaluations = 500
 
             elif method_name == "needle_optimize":
                 from cuda_thinfilm import MeritFunction
+
                 merit = MeritFunction()
                 merit.add_reflectance_target(wavelength_range=(400, 900), target=0.0)
 
@@ -99,28 +97,20 @@ def run_optimization_benchmark():
                 evaluations = 5
 
             elif method_name == "tolerance_analysis":
-
-                cpu_time = benchmark(
-                    lambda: method_cpu(samples=100)
-                )
+                cpu_time = benchmark(lambda: method_cpu(samples=100))
 
                 evaluations = 100
 
             elif method_name == "optimize":
-
-                cpu_time = benchmark(
-                    lambda: method_cpu(target="anti_reflection", maxiter=50)
-                )
+                cpu_time = benchmark(lambda: method_cpu(target="anti_reflection", maxiter=50))
 
                 evaluations = 50
 
             else:
-
                 cpu_time = np.nan
                 evaluations = "-"
 
         else:
-
             cpu_time = np.nan
             evaluations = "N/A"
 
@@ -128,21 +118,17 @@ def run_optimization_benchmark():
         # GPU
         #
         if CUDA_AVAILABLE:
-
             stack_gpu = build_stack("cuda")
 
             if hasattr(stack_gpu, method_name):
-
                 method_gpu = getattr(stack_gpu, method_name)
 
                 if method_name == "refine":
-
-                    gpu_time = benchmark(
-                        lambda: method_gpu(target="anti_reflection", maxiter=50)
-                    )
+                    gpu_time = benchmark(lambda: method_gpu(target="anti_reflection", maxiter=50))
 
                 elif method_name == "needle_optimize":
                     from cuda_thinfilm import MeritFunction
+
                     merit = MeritFunction()
                     merit.add_reflectance_target(wavelength_range=(400, 900), target=0.0)
 
@@ -155,49 +141,36 @@ def run_optimization_benchmark():
                     )
 
                 elif method_name == "tolerance_analysis":
-
-                    gpu_time = benchmark(
-                        lambda: method_gpu(samples=100)
-                    )
+                    gpu_time = benchmark(lambda: method_gpu(samples=100))
 
                 elif method_name == "optimize":
-
-                    gpu_time = benchmark(
-                        lambda: method_gpu(target="anti_reflection", maxiter=50)
-                    )
+                    gpu_time = benchmark(lambda: method_gpu(target="anti_reflection", maxiter=50))
 
                 else:
-
                     gpu_time = np.nan
 
             else:
-
                 gpu_time = np.nan
 
         else:
-
             gpu_time = np.nan
 
         #
         # Reporting
         #
         if np.isnan(cpu_time):
-
             print("  CPU : Method not available")
 
         else:
-
             print(f"  CPU : {cpu_time:.3f} s")
 
         if np.isnan(gpu_time):
-
             print("  GPU : Not available")
 
         else:
-
             print(f"  GPU : {gpu_time:.3f} s")
 
-            print(f"  Speedup : {cpu_time/gpu_time:.2f}x")
+            print(f"  Speedup : {cpu_time / gpu_time:.2f}x")
 
         print(f"  Evaluations : {evaluations}")
 
@@ -205,5 +178,4 @@ def run_optimization_benchmark():
 
 
 if __name__ == "__main__":
-
     run_optimization_benchmark()

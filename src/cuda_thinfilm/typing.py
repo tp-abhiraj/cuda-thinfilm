@@ -1,14 +1,15 @@
 from __future__ import annotations
+
 import sys
-from typing import Union, List, Tuple, Dict, Any
+from typing import Any, Dict, List, Tuple, Union
 
 import numpy as np
 
 # Python 3.10+ compatibility and standard type mappings
 if sys.version_info >= (3, 9):
-    from collections.abc import Sequence
+    pass
 else:
-    from typing import Sequence
+    pass
 
 # Type aliases
 Numeric = Union[int, float, complex]

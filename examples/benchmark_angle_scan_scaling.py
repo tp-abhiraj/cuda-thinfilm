@@ -1,5 +1,7 @@
 import time
+
 import numpy as np
+
 from cuda_thinfilm import ThinFilmStack
 from cuda_thinfilm.engine import CUDA_AVAILABLE
 
@@ -18,7 +20,6 @@ def run_angle_benchmark():
     ]
 
     for num_layers, num_wl, num_angles in scenarios:
-
         wavelengths = np.linspace(400, 900, num_wl)
 
         angles = np.linspace(0, 80, num_angles)
@@ -36,7 +37,6 @@ def run_angle_benchmark():
         )
 
         for i in range(num_layers):
-
             material = "TiO2" if i % 2 == 0 else "SiO2"
 
             stack_cpu.add_layer(
@@ -60,7 +60,6 @@ def run_angle_benchmark():
         # GPU
         #
         if CUDA_AVAILABLE:
-
             stack_gpu = ThinFilmStack(
                 wavelengths=wavelengths,
                 incident_medium="Air",
@@ -71,7 +70,6 @@ def run_angle_benchmark():
             )
 
             for i in range(num_layers):
-
                 material = "TiO2" if i % 2 == 0 else "SiO2"
 
                 stack_gpu.add_layer(
@@ -91,38 +89,23 @@ def run_angle_benchmark():
             speedup = t_cpu / t_gpu
 
             print(
-                f"Scenario: {num_layers:4d} layers, "
-                f"{num_wl:5d} wavelengths, "
-                f"{num_angles:3d} angles"
+                f"Scenario: {num_layers:4d} layers, {num_wl:5d} wavelengths, {num_angles:3d} angles"
             )
 
-            print(
-                f"  CPU (NumPy): {t_cpu:8.3f} s"
-            )
+            print(f"  CPU (NumPy): {t_cpu:8.3f} s")
 
-            print(
-                f"  GPU (CuPy) : {t_gpu:8.3f} s"
-            )
+            print(f"  GPU (CuPy) : {t_gpu:8.3f} s")
 
-            print(
-                f"  Speedup    : {speedup:8.2f}x"
-            )
+            print(f"  Speedup    : {speedup:8.2f}x")
 
         else:
-
             print(
-                f"Scenario: {num_layers:4d} layers, "
-                f"{num_wl:5d} wavelengths, "
-                f"{num_angles:3d} angles"
+                f"Scenario: {num_layers:4d} layers, {num_wl:5d} wavelengths, {num_angles:3d} angles"
             )
 
-            print(
-                f"  CPU (NumPy): {t_cpu:8.3f} s"
-            )
+            print(f"  CPU (NumPy): {t_cpu:8.3f} s")
 
-            print(
-                "  GPU (CuPy) : Not available"
-            )
+            print("  GPU (CuPy) : Not available")
 
         print("-" * 70)
 

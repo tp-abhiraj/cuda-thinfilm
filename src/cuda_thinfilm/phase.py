@@ -1,6 +1,8 @@
 from __future__ import annotations
+
+from typing import Tuple
+
 import numpy as np
-from typing import Union, Tuple
 
 # Exact speed of light in vacuum (m/s)
 c_light = 299792458.0
@@ -30,7 +32,8 @@ def calculate_phase(
     -------
     phase : ndarray
     """
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy, gpu_unwrap
+    from cuda_thinfilm.gpu_utils import get_xp, gpu_unwrap, to_numpy
+
     xp = get_xp(use_cuda)
 
     coeff_xp = xp.asarray(coeff)
@@ -68,7 +71,8 @@ def calculate_group_delay(
     gd_fs : ndarray
         Group delay in femtoseconds.
     """
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy, gpu_unwrap, gpu_gradient
+    from cuda_thinfilm.gpu_utils import get_xp, gpu_unwrap, to_numpy
+
     xp = get_xp(use_cuda)
 
     wl_m = xp.asarray(wavelength_nm, dtype=float) * 1e-9
@@ -86,14 +90,14 @@ def calculate_group_delay(
 
     # Guard against duplicate omega values — work on host for safety
     omega_np = to_numpy(omega_sorted) if xp is not np else np.asarray(omega_sorted)
-    phi_np   = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
+    phi_np = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
 
     d_omega = np.diff(omega_np)
     if np.any(d_omega == 0.0):
         omega_np = omega_np.copy()
         for i in range(1, len(omega_np)):
-            if omega_np[i] <= omega_np[i-1]:
-                omega_np[i] = omega_np[i-1] + 1e-15
+            if omega_np[i] <= omega_np[i - 1]:
+                omega_np[i] = omega_np[i - 1] + 1e-15
 
     # Compute derivative: GD = -dphi/domega
     gd_sorted_np = -np.gradient(phi_np, omega_np)
@@ -131,7 +135,8 @@ def calculate_gdd(
     gdd_fs2 : ndarray
         Group delay dispersion in femtoseconds squared.
     """
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy, gpu_unwrap
+    from cuda_thinfilm.gpu_utils import get_xp, gpu_unwrap, to_numpy
+
     xp = get_xp(use_cuda)
 
     wl_m = xp.asarray(wavelength_nm, dtype=float) * 1e-9
@@ -147,15 +152,15 @@ def calculate_gdd(
 
     # Work on host for gradient (safe on all CuPy versions)
     omega_np = to_numpy(omega_sorted) if xp is not np else np.asarray(omega_sorted)
-    phi_np   = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
+    phi_np = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
     sort_idx_np = to_numpy(sort_idx) if xp is not np else np.asarray(sort_idx)
 
     d_omega = np.diff(omega_np)
     if np.any(d_omega == 0.0):
         omega_np = omega_np.copy()
         for i in range(1, len(omega_np)):
-            if omega_np[i] <= omega_np[i-1]:
-                omega_np[i] = omega_np[i-1] + 1e-15
+            if omega_np[i] <= omega_np[i - 1]:
+                omega_np[i] = omega_np[i - 1] + 1e-15
 
     dphi_domega = np.gradient(phi_np, omega_np)
     gdd_sorted_np = np.gradient(dphi_domega, omega_np)
@@ -190,7 +195,8 @@ def calculate_tod(
     tod_fs3 : ndarray
         Third-order dispersion in femtoseconds cubed.
     """
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy, gpu_unwrap
+    from cuda_thinfilm.gpu_utils import get_xp, gpu_unwrap, to_numpy
+
     xp = get_xp(use_cuda)
 
     wl_m = xp.asarray(wavelength_nm, dtype=float) * 1e-9
@@ -205,15 +211,15 @@ def calculate_tod(
     phi_unwrapped = gpu_unwrap(phi_sorted, xp=xp)
 
     omega_np = to_numpy(omega_sorted) if xp is not np else np.asarray(omega_sorted)
-    phi_np   = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
+    phi_np = to_numpy(phi_unwrapped) if xp is not np else np.asarray(phi_unwrapped)
     sort_idx_np = to_numpy(sort_idx) if xp is not np else np.asarray(sort_idx)
 
     d_omega = np.diff(omega_np)
     if np.any(d_omega == 0.0):
         omega_np = omega_np.copy()
         for i in range(1, len(omega_np)):
-            if omega_np[i] <= omega_np[i-1]:
-                omega_np[i] = omega_np[i-1] + 1e-15
+            if omega_np[i] <= omega_np[i - 1]:
+                omega_np[i] = omega_np[i - 1] + 1e-15
 
     dphi_domega = np.gradient(phi_np, omega_np)
     gdd_sorted_np = np.gradient(dphi_domega, omega_np)

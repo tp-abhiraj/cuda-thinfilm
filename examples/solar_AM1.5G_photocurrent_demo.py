@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from cuda_thinfilm import ThinFilmStack
-from cuda_thinfilm.solar import photocurrent, _load_bundled_am15g
+from cuda_thinfilm.solar import _load_bundled_am15g, photocurrent
 
 
 def main() -> None:
@@ -53,7 +53,7 @@ def main() -> None:
     print("cuda-thinfilm solar photocurrent demo")
     print("=" * 72)
     print(f"Wavelength grid: {wavelengths[0]:.1f}–{wavelengths[-1]:.1f} nm")
-    print(f"Stack: Air / Si active layer 200 nm / Si substrate")
+    print("Stack: Air / Si active layer 200 nm / Si substrate")
     print(f"Bundled AM1.5G points: {len(wl_solar)}")
     print(f"AM1.5G range: {wl_solar.min():.1f}–{wl_solar.max():.1f} nm")
     print("-" * 72)

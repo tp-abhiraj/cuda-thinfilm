@@ -1,7 +1,9 @@
 from __future__ import annotations
+
 import warnings
+from typing import Any, Tuple
+
 import numpy as np
-from typing import Tuple, Any
 
 _trapezoid = getattr(np, "trapezoid", getattr(np, "trapz", None))
 
@@ -29,18 +31,19 @@ def planck_radiance(
         Spectral radiance in W / (m^3 * sr).
     """
     from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+
     xp = get_xp(use_cuda)
 
-    h   = 6.62607015e-34   # J s
-    c   = 2.99792458e8     # m/s
-    k_B = 1.380649e-23     # J/K
+    h = 6.62607015e-34  # J s
+    c = 2.99792458e8  # m/s
+    k_B = 1.380649e-23  # J/K
 
-    wl  = xp.asarray(wavelength_nm, dtype=float) * 1e-9   # nm → m
+    wl = xp.asarray(wavelength_nm, dtype=float) * 1e-9  # nm → m
     exp = (h * c) / (wl * k_B * float(temperature_k))
-    exp = xp.clip(exp, 1e-9, 700.0)   # prevent overflow
+    exp = xp.clip(exp, 1e-9, 700.0)  # prevent overflow
 
-    numerator   = 2.0 * h * c ** 2
-    denominator = (wl ** 5) * (xp.exp(exp) - 1.0)
+    numerator = 2.0 * h * c**2
+    denominator = (wl**5) * (xp.exp(exp) - 1.0)
     result = numerator / denominator
 
     return to_numpy(result) if xp is not np else np.asarray(result)
@@ -128,7 +131,7 @@ def _check_material_wavelength_coverage(
     with the requested wavelength_range.  Only checks string-named materials
     that are present in the bundled JSON database with a known wavelength array.
     """
-    from cuda_thinfilm.materials import _load_database, _DATABASE
+    from cuda_thinfilm.materials import _DATABASE, _load_database
 
     _load_database()
 

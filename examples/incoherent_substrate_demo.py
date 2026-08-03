@@ -1,5 +1,6 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+
 from cuda_thinfilm import ThinFilmStack
 
 wavelengths = np.linspace(400, 900, 500)
@@ -12,7 +13,7 @@ stack_coh = ThinFilmStack(
     incident_medium=n_air,
     substrate=n_glass,
     angle_deg=0.0,
-    polarization="unpolarized"
+    polarization="unpolarized",
 )
 R_coh, _, _ = stack_coh.calculate()
 
@@ -22,22 +23,22 @@ stack_inc = ThinFilmStack(
     incident_medium=n_air,
     substrate=n_glass,
     angle_deg=0.0,
-    polarization="unpolarized"
+    polarization="unpolarized",
 )
 R_inc, _, _ = stack_inc.calculate(
-    coherence="single_substrate_incoherent",
-    substrate_thickness_um=1000.0,
-    backside_medium=n_air
+    coherence="single_substrate_incoherent", substrate_thickness_um=1000.0, backside_medium=n_air
 )
 
 # Analytical two-surface limit (wavelength-independent for constant n)
 R01 = ((n_air - n_glass) / (n_air + n_glass)) ** 2
-R_analytical = R01 + ((1 - R01)**2 * R01) / (1 - R01**2)
+R_analytical = R01 + ((1 - R01) ** 2 * R01) / (1 - R01**2)
 
 plt.figure(figsize=(7, 4))
 plt.plot(wavelengths, R_coh, label="Coherent (dense fringes)", alpha=0.6)
 plt.plot(wavelengths, R_inc, label="Incoherent (simulated)", linewidth=2)
-plt.axhline(R_analytical * 100, color='k', linestyle='--', label=f"Analytical = {R_analytical*100:.4f}%")
+plt.axhline(
+    R_analytical * 100, color="k", linestyle="--", label=f"Analytical = {R_analytical * 100:.4f}%"
+)
 plt.xlabel("Wavelength (nm)")
 plt.ylabel("Reflectance (%)")
 plt.title("Coherent vs. incoherent thick-substrate model")

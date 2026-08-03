@@ -1,7 +1,8 @@
 import platform
 import sys
-import psutil
+
 import numpy as np
+import psutil
 
 from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, get_xp
 

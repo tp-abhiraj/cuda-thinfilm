@@ -1,9 +1,11 @@
 from __future__ import annotations
-import numpy as np
-from typing import List, Dict, Any, Tuple, Union, Optional
 
-from cuda_thinfilm.materials import Material, get_nk
+from typing import Any, Dict, Optional
+
+import numpy as np
+
 from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, get_xp, to_numpy
+from cuda_thinfilm.materials import Material, get_nk
 
 
 def run_monte_carlo_tolerance(
@@ -12,11 +14,11 @@ def run_monte_carlo_tolerance(
     index_std: float = 0.005,
     samples: int = 100,
     quantity: str = "R",
-    seed: Optional[int] = None
+    seed: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Run Monte Carlo tolerance analysis simulating manufacturing errors in layer thicknesses and refractive indices.
-    
+
     Parameters
     ----------
     stack : ThinFilmStack
@@ -31,11 +33,11 @@ def run_monte_carlo_tolerance(
         Optical quantity to analyze: 'R', 'T', or 'A' (default: 'R').
     seed : int, optional
         Random seed for reproducibility of the Monte Carlo simulation (default: None).
-        
+
     Returns
     -------
     result : dict
-        Statistics of the tolerance analysis containing nominal, mean, std, 
+        Statistics of the tolerance analysis containing nominal, mean, std,
         min_envelope, max_envelope, and layer sensitivity rankings.
     """
     if seed is not None:
@@ -45,14 +47,14 @@ def run_monte_carlo_tolerance(
 
     orig_layers = [dict(layer) for layer in stack.layers]
     num_layers = len(stack.layers)
-    
+
     if num_layers == 0:
         raise ValueError("Cannot perform tolerance analysis on a stack with 0 layers.")
-        
+
     quantity = quantity.upper()
     if quantity not in ["R", "T", "A"]:
         quantity = "R"
-        
+
     stack.calculate()
     if quantity == "R":
         nominal = stack.reflectance().copy()
@@ -60,7 +62,7 @@ def run_monte_carlo_tolerance(
         nominal = stack.transmittance().copy()
     else:
         nominal = stack.absorptance().copy()
-        
+
     wls = stack.wavelengths
     num_wls = len(wls)
     xp = get_xp(getattr(stack, "_use_cuda", False))
@@ -88,40 +90,43 @@ def run_monte_carlo_tolerance(
             for layer in orig_layers:
                 t_err = np.random.normal(0.0, thickness_std_nm)
                 t_pert = max(0.0, layer["thickness_nm"] + t_err)
-                
+
                 n_err = np.random.normal(0.0, index_std)
                 orig_mat = layer["material"]
-                
+
                 def make_perturbed_eval(omat=orig_mat, nerr=n_err):
                     def eval_fn(w: np.ndarray, temp: Optional[float] = None) -> tuple:
                         n_vals, k_vals = get_nk(omat, w, temp)
                         n_pert = n_vals + nerr
                         n_pert = np.maximum(n_pert, 1.0)
                         return n_pert, k_vals
+
                     return eval_fn
-                    
+
                 perturbed_mat = Material(
                     name=f"mc_pert_{trial}_{np.random.randint(1000000)}",
                     material_type="mc_perturbed",
-                    evaluate_fn=make_perturbed_eval()
+                    evaluate_fn=make_perturbed_eval(),
                 )
-                
-                temp_layers.append({
-                    "material": perturbed_mat,
-                    "thickness_nm": t_pert,
-                    "packing_density": layer.get("packing_density", 1.0),
-                    "roughness_nm": layer.get("roughness_nm", 0.0)
-                })
-                
+
+                temp_layers.append(
+                    {
+                        "material": perturbed_mat,
+                        "thickness_nm": t_pert,
+                        "packing_density": layer.get("packing_density", 1.0),
+                        "roughness_nm": layer.get("roughness_nm", 0.0),
+                    }
+                )
+
             stack.set_layers(temp_layers)
-            
+
             if quantity == "R":
                 trials[trial, :] = xp.asarray(stack.reflectance())
             elif quantity == "T":
                 trials[trial, :] = xp.asarray(stack.transmittance())
             else:
                 trials[trial, :] = xp.asarray(stack.absorptance())
-                
+
         stack.set_layers(orig_layers)
 
     # Calculate statistics on GPU/CPU
@@ -165,5 +170,5 @@ def run_monte_carlo_tolerance(
         "min_envelope": list(to_numpy(min_env)),
         "max_envelope": list(to_numpy(max_env)),
         "worst_case_deviation": list(to_numpy(worst_case)),
-        "layer_sensitivity_ranking": [float(val) for val in to_numpy(sensitivity_ranking)]
+        "layer_sensitivity_ranking": [float(val) for val in to_numpy(sensitivity_ranking)],
     }

@@ -1,5 +1,7 @@
 import time
+
 import numpy as np
+
 from cuda_thinfilm import ThinFilmStack
 from cuda_thinfilm.engine import CUDA_AVAILABLE
 
@@ -15,7 +17,6 @@ def run_wavelength_benchmark():
     num_layers = 50
 
     for num_wl in wavelength_counts:
-
         wavelengths = np.linspace(400, 900, num_wl)
 
         #
@@ -55,7 +56,6 @@ def run_wavelength_benchmark():
         # GPU Backend
         #
         if CUDA_AVAILABLE:
-
             stack_gpu = ThinFilmStack(
                 wavelengths=wavelengths,
                 incident_medium="Air",
@@ -85,35 +85,20 @@ def run_wavelength_benchmark():
 
             speedup = t_cpu / t_gpu
 
-            print(
-                f"Wavelengths: {num_wl:6d}"
-            )
+            print(f"Wavelengths: {num_wl:6d}")
 
-            print(
-                f"  CPU (NumPy): {t_cpu*1000:8.2f} ms"
-            )
+            print(f"  CPU (NumPy): {t_cpu * 1000:8.2f} ms")
 
-            print(
-                f"  GPU (CuPy) : {t_gpu*1000:8.2f} ms"
-            )
+            print(f"  GPU (CuPy) : {t_gpu * 1000:8.2f} ms")
 
-            print(
-                f"  Speedup    : {speedup:8.2f}x"
-            )
+            print(f"  Speedup    : {speedup:8.2f}x")
 
         else:
+            print(f"Wavelengths: {num_wl:6d}")
 
-            print(
-                f"Wavelengths: {num_wl:6d}"
-            )
+            print(f"  CPU (NumPy): {t_cpu * 1000:8.2f} ms")
 
-            print(
-                f"  CPU (NumPy): {t_cpu*1000:8.2f} ms"
-            )
-
-            print(
-                "  GPU (CuPy) : Not available"
-            )
+            print("  GPU (CuPy) : Not available")
 
         print("-" * 70)
 

@@ -1,14 +1,16 @@
 from __future__ import annotations
-import numpy as np
-from typing import List, Dict, Any, Union, Tuple
-from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, get_xp, to_numpy
 
+from typing import Any, List, Tuple, Union
+
+import numpy as np
+
+from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, to_numpy
 from cuda_thinfilm.targets import Target
 
 
 class MeritFunction:
     """Class holding a list of optimization targets and calculating the overall merit index."""
-    
+
     def __init__(
         self,
         targets: List[Target] = None,
@@ -21,21 +23,33 @@ class MeritFunction:
         """
         Initialize the MeritFunction.
         """
-        if metric.lower() not in ['mse', 'rmse', 'mae', 'weighted_mse', 'max_error', 'integrated_error']:
+        if metric.lower() not in [
+            "mse",
+            "rmse",
+            "mae",
+            "weighted_mse",
+            "max_error",
+            "integrated_error",
+        ]:
             raise ValueError(f"Unknown metric: {metric}")
         self.metric = metric.lower()
 
         if targets is None and (target_R is not None or target_T is not None):
             from cuda_thinfilm.targets import SpectralTarget
+
             auto_targets = []
             if target_R is not None:
-                w = float(weights) if weights is not None and np.ndim(weights) == 0 else (
-                    np.asarray(weights, dtype=float) if weights is not None else 1.0
+                w = (
+                    float(weights)
+                    if weights is not None and np.ndim(weights) == 0
+                    else (np.asarray(weights, dtype=float) if weights is not None else 1.0)
                 )
                 auto_targets.append(
                     SpectralTarget(
                         quantity="R",
-                        wavelengths=np.asarray(wavelengths, dtype=float) if wavelengths is not None else np.arange(len(np.asarray(target_R))),
+                        wavelengths=np.asarray(wavelengths, dtype=float)
+                        if wavelengths is not None
+                        else np.arange(len(np.asarray(target_R))),
                         target_values=np.asarray(target_R, dtype=float),
                         weight=1.0 if not isinstance(w, np.ndarray) else 1.0,
                     )
@@ -44,7 +58,9 @@ class MeritFunction:
                 auto_targets.append(
                     SpectralTarget(
                         quantity="T",
-                        wavelengths=np.asarray(wavelengths, dtype=float) if wavelengths is not None else np.arange(len(np.asarray(target_T))),
+                        wavelengths=np.asarray(wavelengths, dtype=float)
+                        if wavelengths is not None
+                        else np.arange(len(np.asarray(target_T))),
                         target_values=np.asarray(target_T, dtype=float),
                         weight=1.0,
                     )
@@ -67,18 +83,18 @@ class MeritFunction:
         """
         if not self.targets:
             return 0.0
-            
+
         total_sq_error = 0.0
         total_abs_error = 0.0
         max_error = 0.0
         total_points = 0
         integrated_error = 0.0
-        
+
         for target in self.targets:
             calc, target_vals = target.evaluate(stack)
             calc = np.asarray(calc, dtype=float)
             target_vals = np.asarray(target_vals, dtype=float)
-            
+
             mode = getattr(target, "mode", "equal")
             if mode == "less_than":
                 diff = np.maximum(calc - target_vals, 0.0)
@@ -86,30 +102,34 @@ class MeritFunction:
                 diff = np.maximum(target_vals - calc, 0.0)
             else:
                 diff = calc - target_vals
-                
+
             abs_diff = np.abs(diff)
-            sq_diff = diff ** 2
-            
+            sq_diff = diff**2
+
             w = target.weight
-            
+
             total_sq_error += w * np.sum(sq_diff)
             total_abs_error += w * np.sum(abs_diff)
-            
+
             if len(abs_diff) > 0:
                 max_error = max(max_error, w * np.max(abs_diff))
-            
+
             total_points += len(calc)
-            
-            if target.target_type == "spectral" and hasattr(target, "wavelengths") and len(target.wavelengths) > 1:
+
+            if (
+                target.target_type == "spectral"
+                and hasattr(target, "wavelengths")
+                and len(target.wavelengths) > 1
+            ):
                 _trapezoid = getattr(np, "trapezoid", getattr(np, "trapz", None))
                 int_val = _trapezoid(abs_diff, target.wavelengths)
                 integrated_error += w * int_val
             else:
                 integrated_error += w * np.sum(abs_diff)
-                
+
         if total_points == 0:
             return 0.0
-            
+
         if self.metric == "weighted_mse":
             return float(total_sq_error)
         elif self.metric == "mse":
@@ -128,7 +148,7 @@ class MeritFunction:
     def evaluate_batch(self, stack: Any, thicknesses_matrix: Any, keep_on_gpu: bool = False) -> Any:
         """
         Evaluate overall merit index for a batch of thickness configurations (shape (B, N_layers)) in parallel on GPU/CPU.
-        
+
         Parameters
         ----------
         stack : ThinFilmStack
@@ -137,7 +157,7 @@ class MeritFunction:
             Batch matrix of layer thicknesses.
         keep_on_gpu : bool
             If True, return a 1D GPU array (CuPy) without host transfer.
-            
+
         Returns
         -------
         merits : ndarray of shape (B,)
@@ -149,7 +169,9 @@ class MeritFunction:
             res = xp.zeros(num_designs, dtype=xp.float64)
             return res if keep_on_gpu else to_numpy(res)
 
-        R_batch, T_batch, A_batch = stack.calculate_batch_thickness(thicknesses_matrix, keep_on_gpu=True)
+        R_batch, T_batch, A_batch = stack.calculate_batch_thickness(
+            thicknesses_matrix, keep_on_gpu=True
+        )
         xp = cp if (CUDA_AVAILABLE and isinstance(R_batch, cp.ndarray)) else np
 
         num_designs = R_batch.shape[0]
@@ -162,7 +184,7 @@ class MeritFunction:
         for target in self.targets:
             diff = target.evaluate_batch(stack, R_batch, T_batch, A_batch, xp=xp)
             abs_diff = xp.abs(diff)
-            sq_diff = diff ** 2
+            sq_diff = diff**2
             w = float(target.weight)
 
             # Sum over wavelength dimension (axis=-1)
@@ -210,10 +232,11 @@ class MeritFunction:
         mode: str = "equal",
         angle_deg: float = 0.0,
         polarization: str = "unpolarized",
-        samples: int = 50
+        samples: int = 50,
     ) -> None:
         """Add a spectral reflectance target over a given wavelength range."""
         from cuda_thinfilm.targets import SpectralTarget
+
         wls = np.linspace(wavelength_range[0], wavelength_range[1], samples)
         t = SpectralTarget(
             quantity="r",
@@ -222,7 +245,7 @@ class MeritFunction:
             weight=weight,
             angle_deg=angle_deg,
             polarization=polarization,
-            mode=mode
+            mode=mode,
         )
         self.add_target(t)
 
@@ -234,10 +257,11 @@ class MeritFunction:
         mode: str = "equal",
         angle_deg: float = 0.0,
         polarization: str = "unpolarized",
-        samples: int = 50
+        samples: int = 50,
     ) -> None:
         """Add a spectral transmittance target over a given wavelength range."""
         from cuda_thinfilm.targets import SpectralTarget
+
         wls = np.linspace(wavelength_range[0], wavelength_range[1], samples)
         t = SpectralTarget(
             quantity="t",
@@ -246,7 +270,7 @@ class MeritFunction:
             weight=weight,
             angle_deg=angle_deg,
             polarization=polarization,
-            mode=mode
+            mode=mode,
         )
         self.add_target(t)
 
@@ -258,10 +282,11 @@ class MeritFunction:
         mode: str = "equal",
         angle_deg: float = 0.0,
         polarization: str = "unpolarized",
-        samples: int = 50
+        samples: int = 50,
     ) -> None:
         """Add a group delay dispersion (GDD) target over a given wavelength range."""
         from cuda_thinfilm.targets import SpectralTarget
+
         wls = np.linspace(wavelength_range[0], wavelength_range[1], samples)
         t = SpectralTarget(
             quantity="gdd_r",
@@ -270,7 +295,7 @@ class MeritFunction:
             weight=weight,
             angle_deg=angle_deg,
             polarization=polarization,
-            mode=mode
+            mode=mode,
         )
         self.add_target(t)
 
@@ -280,16 +305,17 @@ class MeritFunction:
         weight: float = 1.0,
         quantity: str = "r",
         angle_deg: float = 0.0,
-        polarization: str = "unpolarized"
+        polarization: str = "unpolarized",
     ) -> None:
         """Add a color target in CIELAB (Lab) coordinates."""
         from cuda_thinfilm.targets import ColorTarget
+
         t = ColorTarget(
             quantity=quantity,
             coordinate_system="lab",
             target_values=target_lab,
             weight=weight,
             angle_deg=angle_deg,
-            polarization=polarization
+            polarization=polarization,
         )
         self.add_target(t)

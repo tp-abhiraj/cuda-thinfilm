@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 import csv
-import numpy as np
 from importlib.resources import files
+from typing import List, Optional, Union
+
+import numpy as np
 from scipy.interpolate import interp1d
-from typing import Tuple, Dict, Any, Union, List, Optional
 
 # Global variables for standard observer and illuminant
 _CIE_GRID: Optional[np.ndarray] = None
@@ -45,8 +47,9 @@ def _load_color_data() -> None:
 
         # Verify wavelength grids match, otherwise interpolate D65 to CIE grid
         if not np.array_equal(d65_data[:, 0], _CIE_GRID):
-            f_d65 = interp1d(d65_data[:, 0], d65_data[:, 1], kind='linear',
-                             fill_value=0.0, bounds_error=False)
+            f_d65 = interp1d(
+                d65_data[:, 0], d65_data[:, 1], kind="linear", fill_value=0.0, bounds_error=False
+            )
             _D65_SPD = f_d65(_CIE_GRID)
         else:
             _D65_SPD = d65_data[:, 1]
@@ -93,22 +96,23 @@ def spectrum_to_xyz(
 
     _load_color_data()
 
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+    from cuda_thinfilm.gpu_utils import get_xp
+
     xp = get_xp(use_cuda)
 
-    w_arr    = np.asarray(wavelengths, dtype=float)
+    w_arr = np.asarray(wavelengths, dtype=float)
     spec_arr = np.asarray(spectrum, dtype=float)
 
     # Interpolate user spectrum to CIE 5 nm grid — must stay on CPU (scipy)
-    f_interp = interp1d(w_arr, spec_arr, kind='linear', fill_value=0.0, bounds_error=False)
+    f_interp = interp1d(w_arr, spec_arr, kind="linear", fill_value=0.0, bounds_error=False)
     spec_cie_np = f_interp(_CIE_GRID)
 
     # Move to GPU for the summation
     spec_cie = xp.asarray(spec_cie_np)
-    D65      = xp.asarray(_D65_SPD)
-    cie_x    = xp.asarray(_CIE_X)
-    cie_y    = xp.asarray(_CIE_Y)
-    cie_z    = xp.asarray(_CIE_Z)
+    D65 = xp.asarray(_D65_SPD)
+    cie_x = xp.asarray(_CIE_X)
+    cie_y = xp.asarray(_CIE_Y)
+    cie_z = xp.asarray(_CIE_Z)
 
     k_norm = 100.0 / float(xp.sum(D65 * cie_y))
 
@@ -126,6 +130,7 @@ def spectrum_to_srgb(
 ) -> np.ndarray:
     """Convert a spectrum to standard sRGB values [R, G, B] in the range [0.0, 1.0]."""
     from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+
     xp = get_xp(use_cuda)
 
     xyz = spectrum_to_xyz(wavelengths, spectrum, use_cuda=use_cuda)
@@ -136,21 +141,22 @@ def spectrum_to_srgb(
     Z = xyz[2] / 100.0
 
     # These are scalar — no GPU advantage; keep on CPU
-    R_lin =  3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z
+    R_lin = 3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z
     G_lin = -0.9692660 * X + 1.8760108 * Y + 0.0415560 * Z
-    B_lin =  0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z
+    B_lin = 0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z
 
     rgb_lin = xp.array([R_lin, G_lin, B_lin])
 
     # Gamma companding
     rgb_srgb = xp.zeros_like(rgb_lin)
     mask = rgb_lin <= 0.0031308
-    rgb_srgb[mask]  = 12.92 * rgb_lin[mask]
+    rgb_srgb[mask] = 12.92 * rgb_lin[mask]
     rgb_srgb[~mask] = 1.055 * (xp.maximum(rgb_lin[~mask], 0.0) ** (1.0 / 2.4)) - 0.055
 
     result = xp.clip(rgb_srgb, 0.0, 1.0)
     if xp is not np:
         from cuda_thinfilm.gpu_utils import to_numpy
+
         return to_numpy(result)
     return np.asarray(result)
 
@@ -177,7 +183,8 @@ def xyz_to_lab(
 
     Reference white point: D65 standard observer (X_N, Y_N, Z_N).
     """
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+    from cuda_thinfilm.gpu_utils import get_xp
+
     xp = get_xp(use_cuda)
 
     xyz_xp = xp.asarray(xyz, dtype=float)
@@ -188,9 +195,7 @@ def xyz_to_lab(
     delta = 6.0 / 29.0
 
     def f(t):
-        return xp.where(t > (delta ** 3),
-                        t ** (1.0 / 3.0),
-                        (t / (3.0 * (delta ** 2))) + (4.0 / 29.0))
+        return xp.where(t > (delta**3), t ** (1.0 / 3.0), (t / (3.0 * (delta**2))) + (4.0 / 29.0))
 
     fx = f(x_r)
     fy = f(y_r)

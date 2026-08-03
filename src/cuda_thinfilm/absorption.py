@@ -1,9 +1,11 @@
 from __future__ import annotations
-import numpy as np
-from typing import List, Dict, Any, Union, Tuple
 
-from cuda_thinfilm.materials import get_nk
+from typing import Any, Dict, List, Tuple
+
+import numpy as np
+
 from cuda_thinfilm.field import calculate_field_distribution
+from cuda_thinfilm.materials import get_nk
 
 
 def calculate_layer_absorption(
@@ -52,17 +54,17 @@ def calculate_layer_absorption(
         raise ValueError(f"Invalid polarization '{polarization}'.")
 
     if polarization == "unpolarized":
-        abs_s = _compute_layer_absorption_single(wl, layers, incident_medium,
-                                                  substrate, angle_deg, "s",
-                                                  admitt, use_cuda)
-        abs_p = _compute_layer_absorption_single(wl, layers, incident_medium,
-                                                  substrate, angle_deg, "p",
-                                                  admitt, use_cuda)
+        abs_s = _compute_layer_absorption_single(
+            wl, layers, incident_medium, substrate, angle_deg, "s", admitt, use_cuda
+        )
+        abs_p = _compute_layer_absorption_single(
+            wl, layers, incident_medium, substrate, angle_deg, "p", admitt, use_cuda
+        )
         return 0.5 * (abs_s + abs_p)
     else:
-        return _compute_layer_absorption_single(wl, layers, incident_medium,
-                                                 substrate, angle_deg,
-                                                 polarization, admitt, use_cuda)
+        return _compute_layer_absorption_single(
+            wl, layers, incident_medium, substrate, angle_deg, polarization, admitt, use_cuda
+        )
 
 
 def _compute_layer_absorption_single(
@@ -76,7 +78,8 @@ def _compute_layer_absorption_single(
     use_cuda: bool = False,
 ) -> np.ndarray:
     """GPU-accelerated Poynting flux layer absorption calculator."""
-    from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+    from cuda_thinfilm.gpu_utils import get_xp
+
     xp = get_xp(use_cuda)
 
     theta_0 = xp.array(np.radians(angle_deg))
@@ -92,11 +95,11 @@ def _compute_layer_absorption_single(
     for layer in layers:
         n_l, k_l = get_nk(layer["material"], [wl])
         from cuda_thinfilm.emt import apply_emt
+
         P = layer.get("packing_density", 1.0)
         emt_model = layer.get("emt_model", "Lorentz-Lorenz")
         n_void = layer.get("n_void", 1.0)
-        n_eff, k_eff = apply_emt(n_l, k_l, P, model=emt_model, n_void=n_void,
-                                  xp=xp)
+        n_eff, k_eff = apply_emt(n_l, k_l, P, model=emt_model, n_void=n_void, xp=xp)
         N_layers_list.append(complex(n_eff[0] - 1j * k_eff[0]))
         thicknesses.append(float(layer["thickness_nm"]))
 
@@ -107,9 +110,9 @@ def _compute_layer_absorption_single(
     all_N_xp = xp.array(all_N, dtype=xp.complex128)
     thicknesses_xp = xp.array(thicknesses, dtype=float)
 
-    N_med_xp  = all_N_xp[0]
-    N_sub_xp  = all_N_xp[-1]
-    N_lay_xp  = all_N_xp[1:-1]
+    N_med_xp = all_N_xp[0]
+    N_sub_xp = all_N_xp[-1]
+    N_lay_xp = all_N_xp[1:-1]
 
     # Calculate propagation angles and admittances
     sin_start = N_med_xp * xp.sin(theta_0)
@@ -117,7 +120,7 @@ def _compute_layer_absorption_single(
     all_cos = []
     for N in all_N_xp:
         sin_theta = sin_start / N
-        cos_theta = xp.sqrt(1.0 - sin_theta ** 2)
+        cos_theta = xp.sqrt(1.0 - sin_theta**2)
         all_cos.append(cos_theta)
         if pol == "s":
             all_eta.append(admitt * N * cos_theta)
@@ -232,8 +235,7 @@ def calculate_spatial_absorption_profile(
         Absorbed power density profile.
     """
     z_arr, field_intensity = calculate_field_distribution(
-        wavelength_nm, layers, incident_medium, substrate, angle_deg,
-        polarization, points_per_layer
+        wavelength_nm, layers, incident_medium, substrate, angle_deg, polarization, points_per_layer
     )
 
     wl = float(wavelength_nm)
@@ -248,6 +250,7 @@ def calculate_spatial_absorption_profile(
 
     # Pre-evaluate n, k for layers (GPU-accelerated via EMT)
     from cuda_thinfilm.gpu_utils import get_xp
+
     xp = get_xp(use_cuda)
 
     n_layers = []
@@ -255,6 +258,7 @@ def calculate_spatial_absorption_profile(
     for layer in layers:
         n_l, k_l = get_nk(layer["material"], [wl])
         from cuda_thinfilm.emt import apply_emt
+
         P = layer.get("packing_density", 1.0)
         emt_model = layer.get("emt_model", "Lorentz-Lorenz")
         n_void = layer.get("n_void", 1.0)
@@ -273,20 +277,17 @@ def calculate_spatial_absorption_profile(
     # Build n*k array for all z using conditional logic
     # medium zone
     mask_med = z_xp < 0.0
-    alpha_arr[mask_med] = (4.0 * np.pi * float(n_med[0]) * float(k_med[0])
-                           / (wl * 1e-9)) * 1e-9
+    alpha_arr[mask_med] = (4.0 * np.pi * float(n_med[0]) * float(k_med[0]) / (wl * 1e-9)) * 1e-9
 
     # substrate zone
     mask_sub = z_xp > z_last
-    alpha_arr[mask_sub] = (4.0 * np.pi * float(n_sub[0]) * float(k_sub[0])
-                           / (wl * 1e-9)) * 1e-9
+    alpha_arr[mask_sub] = (4.0 * np.pi * float(n_sub[0]) * float(k_sub[0]) / (wl * 1e-9)) * 1e-9
 
     # layer zones — loop over layers but use GPU mask per layer
     for idx in range(len(layers)):
         mask_layer = (z_xp >= lp_arr[idx]) & (z_xp <= lp_arr[idx + 1])
         if float(xp.sum(mask_layer.astype(xp.float32))) > 0:
-            alpha_val = (4.0 * np.pi * n_layers[idx] * k_layers[idx]
-                         / (wl * 1e-9)) * 1e-9
+            alpha_val = (4.0 * np.pi * n_layers[idx] * k_layers[idx] / (wl * 1e-9)) * 1e-9
             alpha_arr[mask_layer] = alpha_val
 
     field_xp = xp.asarray(field_intensity)
@@ -294,6 +295,7 @@ def calculate_spatial_absorption_profile(
 
     if xp is not np:
         from cuda_thinfilm.gpu_utils import to_numpy
+
         return z_arr, to_numpy(absorbed_xp)
     return z_arr, np.asarray(absorbed_xp)
 
@@ -340,15 +342,26 @@ def laser_damage_diagnostic(
     """
     # 1. Peak Field Enhancement
     z_arr, field_intensity = calculate_field_distribution(
-        wavelength_nm, layers, incident_medium, substrate, angle_deg,
-        polarization, points_per_layer=200
+        wavelength_nm,
+        layers,
+        incident_medium,
+        substrate,
+        angle_deg,
+        polarization,
+        points_per_layer=200,
     )
     pef = float(np.max(field_intensity))
 
     # 2. Peak absorbed power density in W/cm³
     z_arr, abs_density_nm = calculate_spatial_absorption_profile(
-        wavelength_nm, layers, incident_medium, substrate, angle_deg,
-        polarization, points_per_layer=200, use_cuda=use_cuda
+        wavelength_nm,
+        layers,
+        incident_medium,
+        substrate,
+        angle_deg,
+        polarization,
+        points_per_layer=200,
+        use_cuda=use_cuda,
     )
     I_0 = incident_power_density_mw_cm2 * 1e6  # W/cm²
     abs_density_w_cm3 = I_0 * abs_density_nm * 1e7
@@ -356,13 +369,18 @@ def laser_damage_diagnostic(
 
     # 3. Layer resolved total absorbed power in W/cm²
     frac_abs = calculate_layer_absorption(
-        wavelength_nm, layers, incident_medium, substrate, angle_deg,
-        polarization, use_cuda=use_cuda
+        wavelength_nm,
+        layers,
+        incident_medium,
+        substrate,
+        angle_deg,
+        polarization,
+        use_cuda=use_cuda,
     )
     layer_abs_power = [float(f * I_0) for f in frac_abs]
 
     return {
         "peak_field_enhancement_factor": pef,
         "peak_absorbed_power_density_w_cm3": peak_abs_power,
-        "layer_resolved_absorbed_power_w_cm2": layer_abs_power
+        "layer_resolved_absorbed_power_w_cm2": layer_abs_power,
     }

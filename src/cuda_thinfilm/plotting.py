@@ -2,9 +2,11 @@ import numpy as np
 
 try:
     import matplotlib.pyplot as plt
+
     HAS_MATPLOTLIB = True
 except ImportError:
     HAS_MATPLOTLIB = False
+
 
 def _check_matplotlib():
     if not HAS_MATPLOTLIB:
@@ -12,14 +14,9 @@ def _check_matplotlib():
             "Plotting requires matplotlib. Install with: pip install cuda-thinfilm[plot]"
         )
 
+
 def plot_spectrum(
-    wavelengths,
-    R,
-    T,
-    A=None,
-    title="Reflection & Transmission Spectrum",
-    save_path=None,
-    show=True
+    wavelengths, R, T, A=None, title="Reflection & Transmission Spectrum", save_path=None, show=True
 ):
     """
     Plot reflectance, transmittance, and optionally absorptance spectra.
@@ -44,6 +41,7 @@ def plot_spectrum(
     else:
         plt.close()
 
+
 def plot_field(
     z,
     E2,
@@ -51,7 +49,7 @@ def plot_field(
     layer_names=None,
     title="Standing Wave Electric Field Intensity",
     save_path=None,
-    show=True
+    show=True,
 ):
     """
     Plot spatial electric standing-wave field intensity profile |E(z)|^2.
@@ -62,8 +60,18 @@ def plot_field(
     if boundaries is not None:
         for i in range(len(boundaries) - 1):
             color = "bisque" if i % 2 == 0 else "lightblue"
-            name = layer_names[i] if (layer_names is not None and i < len(layer_names)) else f"Layer {i+1}"
-            plt.axvspan(boundaries[i], boundaries[i+1], color=color, alpha=0.3, label=name if i < 2 or layer_names is not None else "")
+            name = (
+                layer_names[i]
+                if (layer_names is not None and i < len(layer_names))
+                else f"Layer {i + 1}"
+            )
+            plt.axvspan(
+                boundaries[i],
+                boundaries[i + 1],
+                color=color,
+                alpha=0.3,
+                label=name if i < 2 or layer_names is not None else "",
+            )
     plt.title(title)
     plt.xlabel("Position z (nm)")
     plt.ylabel("Normalized Electric Field Intensity")
@@ -78,20 +86,16 @@ def plot_field(
     else:
         plt.close()
 
+
 def plot_admittance_locus(
-    y_real,
-    y_imag,
-    labels=None,
-    title="Admittance Locus",
-    save_path=None,
-    show=True
+    y_real, y_imag, labels=None, title="Admittance Locus", save_path=None, show=True
 ):
     """
     Plot complex admittance locus trajectory Im(Y) vs Re(Y).
     """
     _check_matplotlib()
     plt.figure(figsize=(7, 5))
-    plt.plot(y_real, y_imag, 'o-', color="darkorange", lw=2)
+    plt.plot(y_real, y_imag, "o-", color="darkorange", lw=2)
     if labels is not None:
         for idx, label in enumerate(labels):
             if idx < len(y_real):
@@ -108,6 +112,7 @@ def plot_admittance_locus(
     else:
         plt.close()
 
+
 def plot_growth_curve(
     thicknesses,
     signal,
@@ -116,7 +121,7 @@ def plot_growth_curve(
     quantity_name="Reflectance",
     title="Optical Monitoring Growth Curve",
     save_path=None,
-    show=True
+    show=True,
 ):
     """
     Plot single-wavelength growth curve monitoring signal.
@@ -125,7 +130,13 @@ def plot_growth_curve(
     plt.figure(figsize=(10, 5))
     plt.plot(thicknesses, signal, label=quantity_name, color="blue")
     if turning_points_thicknesses is not None and turning_points_values is not None:
-        plt.scatter(turning_points_thicknesses, turning_points_values, color="red", zorder=5, label="Turning Points")
+        plt.scatter(
+            turning_points_thicknesses,
+            turning_points_values,
+            color="red",
+            zorder=5,
+            label="Turning Points",
+        )
     plt.title(title)
     plt.xlabel("Deposited Thickness (nm)")
     plt.ylabel(f"{quantity_name} (%)")
@@ -139,6 +150,7 @@ def plot_growth_curve(
     else:
         plt.close()
 
+
 def plot_angle_map(
     angles,
     wavelengths,
@@ -146,7 +158,7 @@ def plot_angle_map(
     quantity_name="Reflectance",
     title="Angular and Spectral Map",
     save_path=None,
-    show=True
+    show=True,
 ):
     """
     Plot 2D angular and spectral map of reflection or transmission.

@@ -1,5 +1,7 @@
 import numpy as np
-from cuda_thinfilm import get_nk, Material
+
+from cuda_thinfilm import Material, get_nk
+
 
 def run_demo():
     print("=========================================================================")
@@ -15,7 +17,7 @@ def run_demo():
     # 1. Built-in Constant Refractive Indices & Shortcuts
     # -------------------------------------------------------------------------
     print("--- 1. Constants & Shortcuts ---")
-    
+
     # Air shortcut (returns n=1.00027, k=0)
     n, k = get_nk("air", wavelengths)
     print(f"Air ('air') -> n: {n}, k: {k}")
@@ -58,7 +60,7 @@ def run_demo():
     # 4. Custom Programmatic Dispersion Models
     # -------------------------------------------------------------------------
     print("--- 4. Custom Analytical Dispersion Models ---")
-    
+
     # Cauchy model: n(lambda) = A + B/lambda^2 + C/lambda^4
     cauchy_mat = Material.cauchy("MyCauchy", A=1.5, B=0.005, C=0.0001)
     n, k = get_nk(cauchy_mat, wavelengths)
@@ -66,19 +68,16 @@ def run_demo():
 
     # Sellmeier model
     sellmeier_mat = Material.sellmeier(
-        "MySellmeier", 
-        B=[1.03961212, 0.231792344, 1.01046945], 
-        C=[0.00600069867, 0.0200179144, 103.560653]
+        "MySellmeier",
+        B=[1.03961212, 0.231792344, 1.01046945],
+        C=[0.00600069867, 0.0200179144, 103.560653],
     )
     n, k = get_nk(sellmeier_mat, wavelengths)
     print(f"Sellmeier ('MySellmeier') -> n: {n}, k: {k}")
 
     # Tabulated Material from custom arrays
     tabulated_mat = Material.tabulated(
-        "MyTabulated", 
-        wavelength=[400.0, 600.0, 800.0], 
-        n=[1.60, 1.55, 1.50], 
-        k=[0.01, 0.00, 0.00]
+        "MyTabulated", wavelength=[400.0, 600.0, 800.0], n=[1.60, 1.55, 1.50], k=[0.01, 0.00, 0.00]
     )
     n, k = get_nk(tabulated_mat, wavelengths)
     print(f"Custom Tabulated ('MyTabulated') -> n: {n}, k: {k}")
@@ -88,7 +87,7 @@ def run_demo():
     # 5. Dynamic queries from RefractiveIndex.INFO database
     # -------------------------------------------------------------------------
     print("--- 5. Dynamic queries from RefractiveIndex.INFO ---")
-    
+
     # Option A: Querying using a pre-configured dictionary
     dict_ref = {"shelf": "main", "book": "Si", "page": "Green-2008"}
     try:
@@ -117,11 +116,11 @@ def run_demo():
     # 6. Custom Direct Tuple Arrays
     # -------------------------------------------------------------------------
     print("--- 6. Custom Direct Tuple Arrays ---")
-    
+
     # If you already have n and k arrays matching the target wavelengths
     n_array = np.array([1.62, 1.60, 1.58])
     k_array = np.array([0.05, 0.02, 0.01])
-    
+
     n, k = get_nk((n_array, k_array), wavelengths)
     print(f"Direct Tuple -> n: {n}, k: {k}")
     print()
@@ -130,14 +129,17 @@ def run_demo():
     # 7. Scalar (Single Wavelength) Queries
     # -------------------------------------------------------------------------
     print("--- 7. Scalar Queries ---")
-    
+
     # Passing a single float instead of an array returns float values directly
     n_val, k_val = get_nk("SiO2", 550.0)
-    print(f"SiO2 at 550.0 nm -> n = {n_val:.4f} (type: {type(n_val).__name__}), k = {k_val:.4f} (type: {type(k_val).__name__})")
-    
+    print(
+        f"SiO2 at 550.0 nm -> n = {n_val:.4f} (type: {type(n_val).__name__}), k = {k_val:.4f} (type: {type(k_val).__name__})"
+    )
+
     print("\n=========================================================================")
     print("Retrieval Demo finished successfully!")
     print("=========================================================================")
+
 
 if __name__ == "__main__":
     run_demo()

@@ -1,9 +1,12 @@
 from __future__ import annotations
+
+from typing import Tuple
+
 import numpy as np
-from typing import Tuple, Union
 
 EMT_LORENTZ_LORENZ = "Lorentz-Lorenz"
 EMT_BRUGGEMAN = "Bruggeman"
+
 
 # ---------------------------------------------------------------------------
 # Internal helper — resolve array module once
@@ -12,6 +15,7 @@ def _get_xp(use_cuda: bool = False):
     """Return cupy if requested and available, else numpy."""
     if use_cuda:
         from cuda_thinfilm.gpu_utils import get_xp
+
         return get_xp(use_cuda=True)
     return np
 
@@ -65,15 +69,16 @@ def apply_bruggeman(
         else:
             res_n = xp.full_like(n_array, float(n_void))
             res_k = xp.zeros_like(k_array)
-            
+
         if xp is not np:
             from cuda_thinfilm.gpu_utils import to_numpy
+
             return to_numpy(res_n).astype(float), to_numpy(res_k).astype(float)
         return res_n.astype(float), res_k.astype(float)
 
     N_bulk = n_array.astype(xp.complex128) - 1j * k_array.astype(xp.complex128)
-    eps_m  = N_bulk ** 2
-    
+    eps_m = N_bulk**2
+
     # Resolve void index
     arr_void = xp.asarray(n_void)
     if xp.issubdtype(arr_void.dtype, xp.complexfloating):
@@ -82,11 +87,11 @@ def apply_bruggeman(
     else:
         N_void = arr_void.astype(xp.float64)
         n_void_real = N_void
-        
-    eps_v  = (N_void ** 2) * xp.ones_like(eps_m)
 
-    B     = (3.0 * P - 1.0) * eps_m + (2.0 - 3.0 * P) * eps_v
-    disc  = B ** 2 + 8.0 * eps_m * eps_v
+    eps_v = (N_void**2) * xp.ones_like(eps_m)
+
+    B = (3.0 * P - 1.0) * eps_m + (2.0 - 3.0 * P) * eps_v
+    disc = B**2 + 8.0 * eps_m * eps_v
     sqrt_disc = xp.sqrt(disc)
 
     eps_eff = (B + sqrt_disc) / 4.0
@@ -96,7 +101,7 @@ def apply_bruggeman(
         eps_eff = xp.where(bad, (B - sqrt_disc) / 4.0, eps_eff)
 
     N_eff = xp.sqrt(eps_eff)
-    n_eff =  xp.real(N_eff)
+    n_eff = xp.real(N_eff)
     k_eff = -xp.imag(N_eff)
 
     n_eff = xp.maximum(n_eff, n_void_real)
@@ -105,6 +110,7 @@ def apply_bruggeman(
     # Always return as numpy float arrays (host-side) for compatibility
     if xp is not np:
         from cuda_thinfilm.gpu_utils import to_numpy
+
         return to_numpy(n_eff).astype(float), to_numpy(k_eff).astype(float)
     return n_eff.astype(float), k_eff.astype(float)
 
@@ -159,15 +165,16 @@ def apply_lorentz_lorenz(
         else:
             res_n = xp.full_like(n_array, float(n_void))
             res_k = xp.zeros_like(k_array)
-            
+
         if xp is not np:
             from cuda_thinfilm.gpu_utils import to_numpy
+
             return to_numpy(res_n).astype(float), to_numpy(res_k).astype(float)
         return res_n.astype(float), res_k.astype(float)
 
     N_bulk = n_array.astype(xp.complex128) - 1j * k_array.astype(xp.complex128)
-    eps_m  = N_bulk ** 2
-    
+    eps_m = N_bulk**2
+
     # Resolve void index
     arr_void = xp.asarray(n_void)
     if xp.issubdtype(arr_void.dtype, xp.complexfloating):
@@ -176,13 +183,13 @@ def apply_lorentz_lorenz(
     else:
         N_void = arr_void.astype(xp.float64)
         n_void_real = N_void
-        
-    eps_v  = N_void ** 2
 
-    f_m   = (eps_m - eps_v) / (eps_m + 2.0 * eps_v)
-    f_v   = (eps_v - 1.0)  / (eps_v + 2.0)
+    eps_v = N_void**2
 
-    alpha   = P * f_m + f_v
+    f_m = (eps_m - eps_v) / (eps_m + 2.0 * eps_v)
+    f_v = (eps_v - 1.0) / (eps_v + 2.0)
+
+    alpha = P * f_m + f_v
     eps_eff = (1.0 + 2.0 * alpha) / (1.0 - alpha)
 
     denom = 1.0 - alpha
@@ -194,7 +201,7 @@ def apply_lorentz_lorenz(
         eps_eff = xp.where(near_zero, br_eps, eps_eff)
 
     N_eff = xp.sqrt(eps_eff)
-    n_eff =  xp.real(N_eff)
+    n_eff = xp.real(N_eff)
     k_eff = -xp.imag(N_eff)
 
     n_eff = xp.maximum(n_eff, n_void_real)
@@ -202,6 +209,7 @@ def apply_lorentz_lorenz(
 
     if xp is not np:
         from cuda_thinfilm.gpu_utils import to_numpy
+
         return to_numpy(n_eff).astype(float), to_numpy(k_eff).astype(float)
     return n_eff.astype(float), k_eff.astype(float)
 
@@ -250,10 +258,9 @@ def apply_columnar_film_scaffold(*args, **kwargs):
         "Columnar film microstructure modeling requires a columnar EMT model and is not implemented."
     )
 
+
 def apply_anisotropic_porosity_scaffold(*args, **kwargs):
     """
     Scaffold for anisotropic porosity microstructure modeling.
     """
-    raise NotImplementedError(
-        "Anisotropic porosity modeling is not implemented."
-    )
+    raise NotImplementedError("Anisotropic porosity modeling is not implemented.")

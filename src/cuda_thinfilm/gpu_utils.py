@@ -4,17 +4,21 @@ gpu_utils.py — Centralized GPU/CPU array-module helpers for cuda_thinfilm.
 All modules should import `get_xp`, `to_numpy`, and `CUDA_AVAILABLE` from here
 rather than importing CuPy directly, so that CPU-fallback is automatic.
 """
+
 from __future__ import annotations
-import numpy as np
-from typing import Any, Optional, Union
+
 from contextlib import contextmanager
+from typing import Any
+
+import numpy as np
 
 # ---------------------------------------------------------------------------
 # Attempt to import CuPy once at package load time.
 # ---------------------------------------------------------------------------
 try:
     import cupy as cp
-    _ = cp.array([0])   # Force CUDA context initialisation
+
+    _ = cp.array([0])  # Force CUDA context initialisation
     CUDA_AVAILABLE: bool = True
     _CUPY_VERSION = tuple(int(x) for x in cp.__version__.split(".")[:2])
 except Exception:
@@ -180,9 +184,9 @@ _CUDA_TMM_BATCH_ANGLES_KERNEL = None
 if CUDA_AVAILABLE and cp is not None:
     try:
         _CUDA_TMM_SINGLE_KERNEL = cp.ElementwiseKernel(
-            'raw complex128 N_lay, raw float64 thick, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, float64 theta_0, int32 num_layers, float64 admitt',
-            'complex128 rs, complex128 ts, complex128 rp, complex128 tp',
-            '''
+            "raw complex128 N_lay, raw float64 thick, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, float64 theta_0, int32 num_layers, float64 admitt",
+            "complex128 rs, complex128 ts, complex128 rp, complex128 tp",
+            """
             int num_wls = _ind.size();
             int wl_idx = i;
 
@@ -246,14 +250,14 @@ if CUDA_AVAILABLE and cp is not None:
             complex<double> C_p = m10_p + m11_p * eta_sub_p;
             rp = (eta_med_p * B_p - C_p) / (eta_med_p * B_p + C_p);
             tp = 2.0 * eta_med_p / (eta_med_p * B_p + C_p);
-            ''',
-            'tmm_single_kernel'
+            """,
+            "tmm_single_kernel",
         )
 
         _CUDA_TMM_BATCH_THICKNESS_KERNEL = cp.ElementwiseKernel(
-            'raw complex128 N_lay, raw float64 thick_batch, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, float64 theta_0, int32 num_layers, float64 admitt, int32 num_wls',
-            'complex128 rs, complex128 ts, complex128 rp, complex128 tp',
-            '''
+            "raw complex128 N_lay, raw float64 thick_batch, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, float64 theta_0, int32 num_layers, float64 admitt, int32 num_wls",
+            "complex128 rs, complex128 ts, complex128 rp, complex128 tp",
+            """
             int idx = i;
             int design_idx = idx / num_wls;
             int wl_idx = idx % num_wls;
@@ -318,14 +322,14 @@ if CUDA_AVAILABLE and cp is not None:
             complex<double> C_p = m10_p + m11_p * eta_sub_p;
             rp = (eta_med_p * B_p - C_p) / (eta_med_p * B_p + C_p);
             tp = 2.0 * eta_med_p / (eta_med_p * B_p + C_p);
-            ''',
-            'tmm_batch_thickness_kernel'
+            """,
+            "tmm_batch_thickness_kernel",
         )
 
         _CUDA_TMM_BATCH_ANGLES_KERNEL = cp.ElementwiseKernel(
-            'raw complex128 N_lay, raw float64 thick, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, raw float64 theta_array, int32 num_layers, float64 admitt, int32 num_wls',
-            'complex128 rs, complex128 ts, complex128 rp, complex128 tp',
-            '''
+            "raw complex128 N_lay, raw float64 thick, raw complex128 N_med, raw complex128 N_sub, raw float64 wave_spacing, raw float64 theta_array, int32 num_layers, float64 admitt, int32 num_wls",
+            "complex128 rs, complex128 ts, complex128 rp, complex128 tp",
+            """
             int idx = i;
             int angle_idx = idx / num_wls;
             int wl_idx = idx % num_wls;
@@ -391,9 +395,8 @@ if CUDA_AVAILABLE and cp is not None:
             complex<double> C_p = m10_p + m11_p * eta_sub_p;
             rp = (eta_med_p * B_p - C_p) / (eta_med_p * B_p + C_p);
             tp = 2.0 * eta_med_p / (eta_med_p * B_p + C_p);
-            ''',
-            'tmm_batch_angles_kernel'
+            """,
+            "tmm_batch_angles_kernel",
         )
     except Exception:
         pass
-

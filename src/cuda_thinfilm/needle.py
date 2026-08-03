@@ -1,11 +1,12 @@
 from __future__ import annotations
+
+from typing import Any, Dict, List
+
 import numpy as np
-from typing import List, Dict, Any, Tuple, Union
 
 from cuda_thinfilm.engine import ThinFilmStack
 from cuda_thinfilm.merit import MeritFunction
 from cuda_thinfilm.optimize import optimize_stack
-from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, get_xp, to_numpy
 
 
 def needle_optimization(
@@ -15,11 +16,11 @@ def needle_optimization(
     max_iterations: int = 5,
     needle_thickness_nm: float = 1.0,
     threshold: float = 1e-4,
-    local_method: str = "L-BFGS-B"
+    local_method: str = "L-BFGS-B",
 ) -> Dict[str, Any]:
     """
     Perform Essential Macleod-style needle insertion optimization on the thin-film stack.
-    
+
     Parameters
     ----------
     stack : ThinFilmStack
@@ -36,29 +37,29 @@ def needle_optimization(
         Minimum relative improvement in the merit index to accept insertion (default: 1e-4).
     local_method : str, optional
         Local optimization method for refinement (default: 'L-BFGS-B').
-        
+
     Returns
     -------
     result : dict
         Needle optimization summary containing final stack layers and merit progression.
     """
     m_history = [merit_function.evaluate(stack)]
-    
+
     for iteration in range(max_iterations):
         current_merit = m_history[-1]
-        
+
         # 1. Determine active layer boundaries
         layer_positions = [0.0]
         for layer in stack.layers:
             layer_positions.append(layer_positions[-1] + layer["thickness_nm"])
         total_thickness = layer_positions[-1]
-        
+
         if total_thickness <= 0.0:
             break
 
         num_grid_points = min(60, max(20, int(total_thickness // 2.0)))
         scan_z = np.linspace(0.0, total_thickness, num_grid_points)
-        
+
         best_z = -1.0
         best_mat = None
         best_merit = current_merit
@@ -78,7 +79,7 @@ def needle_optimization(
             for z in scan_z:
                 layer_idx = 0
                 for j in range(num_orig_layers):
-                    if layer_positions[j] <= z <= layer_positions[j+1]:
+                    if layer_positions[j] <= z <= layer_positions[j + 1]:
                         layer_idx = j
                         break
 
@@ -87,7 +88,7 @@ def needle_optimization(
                     continue
 
                 d1 = z - layer_positions[layer_idx]
-                d2 = layer_positions[layer_idx+1] - z
+                d2 = layer_positions[layer_idx + 1] - z
 
                 valid_z.append(z)
                 valid_layer_indices.append(layer_idx)
@@ -102,24 +103,30 @@ def needle_optimization(
             # Build expanded template stack structure (3 sublayers per original layer)
             expanded_template = []
             for layer in orig_layers:
-                expanded_template.append({
-                    "material": layer["material"],
-                    "thickness_nm": 0.0,
-                    "packing_density": layer.get("packing_density", 1.0),
-                    "roughness_nm": layer.get("roughness_nm", 0.0)
-                })
-                expanded_template.append({
-                    "material": mat,
-                    "thickness_nm": 0.0,
-                    "packing_density": 1.0,
-                    "roughness_nm": 0.0
-                })
-                expanded_template.append({
-                    "material": layer["material"],
-                    "thickness_nm": 0.0,
-                    "packing_density": layer.get("packing_density", 1.0),
-                    "roughness_nm": layer.get("roughness_nm", 0.0)
-                })
+                expanded_template.append(
+                    {
+                        "material": layer["material"],
+                        "thickness_nm": 0.0,
+                        "packing_density": layer.get("packing_density", 1.0),
+                        "roughness_nm": layer.get("roughness_nm", 0.0),
+                    }
+                )
+                expanded_template.append(
+                    {
+                        "material": mat,
+                        "thickness_nm": 0.0,
+                        "packing_density": 1.0,
+                        "roughness_nm": 0.0,
+                    }
+                )
+                expanded_template.append(
+                    {
+                        "material": layer["material"],
+                        "thickness_nm": 0.0,
+                        "packing_density": layer.get("packing_density", 1.0),
+                        "roughness_nm": layer.get("roughness_nm", 0.0),
+                    }
+                )
 
             # Create candidate thickness matrix of shape (num_candidates, 3 * num_orig_layers)
             thick_matrix = np.zeros((num_candidates, 3 * num_orig_layers), dtype=float)
@@ -130,11 +137,11 @@ def needle_optimization(
 
                 for j in range(num_orig_layers):
                     if j == l_idx:
-                        thick_matrix[c_idx, 3*j] = d1_val
-                        thick_matrix[c_idx, 3*j+1] = needle_thickness_nm
-                        thick_matrix[c_idx, 3*j+2] = d2_val
+                        thick_matrix[c_idx, 3 * j] = d1_val
+                        thick_matrix[c_idx, 3 * j + 1] = needle_thickness_nm
+                        thick_matrix[c_idx, 3 * j + 2] = d2_val
                     else:
-                        thick_matrix[c_idx, 3*j] = orig_layers[j]["thickness_nm"]
+                        thick_matrix[c_idx, 3 * j] = orig_layers[j]["thickness_nm"]
 
             stack.set_layers(expanded_template)
             merits = merit_function.evaluate_batch(stack, thick_matrix, keep_on_gpu=False)
@@ -156,44 +163,47 @@ def needle_optimization(
             for j, layer in enumerate(stack.layers):
                 if j == best_split_idx:
                     d1 = best_z - layer_positions[j]
-                    d2 = layer_positions[j+1] - best_z
-                    
+                    d2 = layer_positions[j + 1] - best_z
+
                     if d1 > 0.1:
-                        temp_layers.append({
-                            "material": layer["material"],
-                            "thickness_nm": d1,
-                            "packing_density": layer.get("packing_density", 1.0),
-                            "roughness_nm": layer.get("roughness_nm", 0.0)
-                        })
-                    temp_layers.append({
-                        "material": best_mat,
-                        "thickness_nm": needle_thickness_nm,
-                        "packing_density": 1.0,
-                        "roughness_nm": 0.0
-                    })
+                        temp_layers.append(
+                            {
+                                "material": layer["material"],
+                                "thickness_nm": d1,
+                                "packing_density": layer.get("packing_density", 1.0),
+                                "roughness_nm": layer.get("roughness_nm", 0.0),
+                            }
+                        )
+                    temp_layers.append(
+                        {
+                            "material": best_mat,
+                            "thickness_nm": needle_thickness_nm,
+                            "packing_density": 1.0,
+                            "roughness_nm": 0.0,
+                        }
+                    )
                     if d2 > 0.1:
-                        temp_layers.append({
-                            "material": layer["material"],
-                            "thickness_nm": d2,
-                            "packing_density": layer.get("packing_density", 1.0),
-                            "roughness_nm": layer.get("roughness_nm", 0.0)
-                        })
+                        temp_layers.append(
+                            {
+                                "material": layer["material"],
+                                "thickness_nm": d2,
+                                "packing_density": layer.get("packing_density", 1.0),
+                                "roughness_nm": layer.get("roughness_nm", 0.0),
+                            }
+                        )
                 else:
                     temp_layers.append(dict(layer))
             stack.set_layers(temp_layers)
-            
+
             # Local refinement
             bounds = [(0.0, 500.0) for _ in range(len(stack.layers))]
             optimize_stack(
-                stack=stack,
-                bounds=bounds,
-                method=local_method,
-                merit_function=merit_function
+                stack=stack, bounds=bounds, method=local_method, merit_function=merit_function
             )
-            
+
             # Post-processing: Remove thin layers (< 0.2 nm)
             refined_layers = [dict(layer) for layer in stack.layers if layer["thickness_nm"] >= 0.2]
-                    
+
             # Merge adjacent same-material layers
             merged_layers = []
             for layer in refined_layers:
@@ -206,24 +216,21 @@ def needle_optimization(
                     else:
                         merged_layers.append(layer)
             stack.set_layers(merged_layers)
-            
+
             # Refine merged stack
             bounds = [(0.0, 500.0) for _ in range(len(stack.layers))]
             optimize_stack(
-                stack=stack,
-                bounds=bounds,
-                method=local_method,
-                merit_function=merit_function
+                stack=stack, bounds=bounds, method=local_method, merit_function=merit_function
             )
-            
+
             m_new = merit_function.evaluate(stack)
             m_history.append(m_new)
         else:
             break
-            
+
     return {
         "final_merit": m_history[-1],
         "merit_history": m_history,
         "iterations": len(m_history) - 1,
-        "layers": [dict(layer) for layer in stack.layers]
+        "layers": [dict(layer) for layer in stack.layers],
     }

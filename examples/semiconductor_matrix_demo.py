@@ -1,5 +1,7 @@
 import numpy as np
-from cuda_thinfilm import ThinFilmStack, get_nk, Material
+
+from cuda_thinfilm import Material, ThinFilmStack, get_nk
+
 
 def main():
     print("=========================================================================")
@@ -12,7 +14,7 @@ def main():
     print("--- 1. Inspecting Default Semiconductor Tauc-Lorentz Materials ---")
     test_wls = np.linspace(400, 800, 5)
     materials = ["a-Si", "a-SiN", "ITO"]
-    
+
     for mat in materials:
         print(f"\nMaterial: {mat}")
         n, k = get_nk(mat, test_wls)
@@ -27,14 +29,14 @@ def main():
     # Setup a stack on a glass substrate
     wavelengths = np.linspace(400, 800, 91)
     stack = ThinFilmStack(wavelengths=wavelengths, incident_medium="air", substrate="Glass")
-    
+
     # Add layers: ITO transparent conductor / a-Si active layer / a-SiN passivation
     stack.add_layer("ITO", thickness_nm=80.0)
     stack.add_layer("a-Si", thickness_nm=120.0)
     stack.add_layer("a-SiN", thickness_nm=50.0)
-    
+
     print(f"Stack layers: {[l['material'] for l in stack.layers]}")
-    
+
     # Compute the Jones matrix for reflection
     # Shape of Jones matrix: (num_wavelengths, 2, 2)
     j_matrix = stack.jones_matrix(mode="reflection")
@@ -57,7 +59,7 @@ def main():
     print("--- 3. Berreman 4x4 Propagation Matrix (M_matrix) ---")
     # Calculate Berreman 4x4 transfer matrix at 45 degrees incidence angle
     berreman_results = stack.calculate_berreman(angle_deg=45.0)
-    
+
     # Retrieve the accumulated 4x4 transfer matrix
     # Shape: (num_wavelengths, 4, 4)
     berreman_M = berreman_results["M_matrix"]
@@ -70,28 +72,30 @@ def main():
     # 4. Dynamic RefractiveIndex.INFO Database Integration
     # -------------------------------------------------------------------------
     print("--- 4. Dynamic RefractiveIndex.INFO Integration ---")
-    print("Demonstrating how to dynamically access and evaluate materials from RefractiveIndex.INFO.")
-    
+    print(
+        "Demonstrating how to dynamically access and evaluate materials from RefractiveIndex.INFO."
+    )
+
     # Defining wavelengths to query
     demo_wls = np.array([500.0, 632.8, 700.0])
-    
+
     # Check if the refractiveindex package is installed
     try:
         import refractiveindex
+
         package_installed = True
         print("[Status] 'refractiveindex' package is installed. Querying data...")
     except ImportError:
         package_installed = False
-        print("[Status] 'refractiveindex' package is NOT installed. Demonstrating graceful error handling.")
+        print(
+            "[Status] 'refractiveindex' package is NOT installed. Demonstrating graceful error handling."
+        )
 
     # 4a. Query via Python Material classmethod
     print("\nMethod A: Defining material programmatically using Material.refractive_index_info:")
     try:
         sio2_rii = Material.refractive_index_info(
-            name="SiO2_dynamic", 
-            shelf="main", 
-            book="SiO", 
-            page="Hass"
+            name="SiO2_dynamic", shelf="main", book="SiO", page="Hass"
         )
         n, k = get_nk(sio2_rii, demo_wls)
         for w, nv, kv in zip(demo_wls, n, k):
@@ -101,11 +105,7 @@ def main():
 
     # 4b. Query via raw dictionary input to get_nk()
     print("\nMethod B: Accessing material directly using a dictionary:")
-    dict_material = {
-        "shelf": "main",
-        "book": "Si",
-        "page": "Green-2008"
-    }
+    dict_material = {"shelf": "main", "book": "Si", "page": "Green-2008"}
     try:
         n, k = get_nk(dict_material, demo_wls)
         for w, nv, kv in zip(demo_wls, n, k):
@@ -125,6 +125,7 @@ def main():
     print("\n=========================================================================")
     print("Demo execution finished successfully!")
     print("=========================================================================")
+
 
 if __name__ == "__main__":
     main()

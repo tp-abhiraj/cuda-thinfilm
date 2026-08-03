@@ -1,6 +1,6 @@
 from __future__ import annotations
+
 import numpy as np
-from cuda_thinfilm.exceptions import InvalidLayerError
 
 
 def calculate_field_distribution(
@@ -52,7 +52,9 @@ def calculate_field_distribution(
 
     polarization = polarization.lower()
     if polarization not in ["s", "p", "unpolarized"]:
-        raise ValueError(f"Invalid polarization '{polarization}'. Must be 's', 'p', or 'unpolarized'.")
+        raise ValueError(
+            f"Invalid polarization '{polarization}'. Must be 's', 'p', or 'unpolarized'."
+        )
 
     theta_0 = np.radians(angle_deg)
 
@@ -71,6 +73,7 @@ def calculate_field_distribution(
     for layer in layers:
         n_l, k_l = get_nk(layer["material"], [wl])
         from cuda_thinfilm.emt import apply_emt
+
         P = layer.get("packing_density", 1.0)
         emt_model = layer.get("emt_model", "Lorentz-Lorenz")
         n_void = layer.get("n_void", 1.0)
@@ -80,18 +83,42 @@ def calculate_field_distribution(
 
     if polarization == "unpolarized":
         z_s, field_s = _compute_field_profile(
-            wl, N_medium, N_substrate, theta_0, N_layers, thicknesses,
-            "s", points_per_layer, admitt, use_cuda
+            wl,
+            N_medium,
+            N_substrate,
+            theta_0,
+            N_layers,
+            thicknesses,
+            "s",
+            points_per_layer,
+            admitt,
+            use_cuda,
         )
         _, field_p = _compute_field_profile(
-            wl, N_medium, N_substrate, theta_0, N_layers, thicknesses,
-            "p", points_per_layer, admitt, use_cuda
+            wl,
+            N_medium,
+            N_substrate,
+            theta_0,
+            N_layers,
+            thicknesses,
+            "p",
+            points_per_layer,
+            admitt,
+            use_cuda,
         )
         return z_s, 0.5 * (field_s + field_p)
     else:
         return _compute_field_profile(
-            wl, N_medium, N_substrate, theta_0, N_layers, thicknesses,
-            polarization, points_per_layer, admitt, use_cuda
+            wl,
+            N_medium,
+            N_substrate,
+            theta_0,
+            N_layers,
+            thicknesses,
+            polarization,
+            points_per_layer,
+            admitt,
+            use_cuda,
         )
 
 
@@ -114,6 +141,7 @@ def _compute_field_profile(
     fully vectorized GPU array operations.
     """
     from cuda_thinfilm.gpu_utils import get_xp, to_numpy
+
     xp = get_xp(use_cuda)
 
     all_N = [N_medium] + N_layers + [N_substrate]
@@ -128,7 +156,7 @@ def _compute_field_profile(
 
     for N in all_N:
         sin_theta = sin_start / complex(N)
-        cos_theta = np.sqrt(complex(1.0 - sin_theta ** 2))
+        cos_theta = np.sqrt(complex(1.0 - sin_theta**2))
         all_theta.append(np.arcsin(sin_theta))
         all_cos.append(cos_theta)
         if pol == "s":
@@ -152,10 +180,7 @@ def _compute_field_profile(
         cos_d = np.cos(delta)
         sin_d = np.sin(delta)
 
-        M = np.array([
-            [cos_d,            1j * sin_d / eta],
-            [1j * eta * sin_d, cos_d           ]
-        ], dtype=complex)
+        M = np.array([[cos_d, 1j * sin_d / eta], [1j * eta * sin_d, cos_d]], dtype=complex)
         matrices_np.append(M)
 
     # Total matrix M_total
@@ -199,8 +224,9 @@ def _compute_field_profile(
     # 2. Layer segments
     layer_z_segments = []
     for j in range(num_layers):
-        z_seg = np.linspace(layer_positions[j], layer_positions[j + 1],
-                            points_per_layer, endpoint=False)
+        z_seg = np.linspace(
+            layer_positions[j], layer_positions[j + 1], points_per_layer, endpoint=False
+        )
         layer_z_segments.append(z_seg)
 
     # 3. Substrate segment z ∈ [z_last, z_last + 100]
@@ -227,20 +253,20 @@ def _compute_field_profile(
         z_vals = xp.asarray(layer_z_segments[j])
         N = all_N[j + 1]
         cos_theta = all_cos[j + 1]
-        theta    = all_theta[j + 1]
-        eta      = all_eta[j + 1]
-        M_sub    = boundary_mats_np[j + 1]  # 2×2 numpy matrix
+        theta = all_theta[j + 1]
+        eta = all_eta[j + 1]
+        M_sub = boundary_mats_np[j + 1]  # 2×2 numpy matrix
 
         # dz = remaining thickness from each z to boundary j+1
-        dz = xp.array(layer_positions[j + 1]) - z_vals   # shape (pts,)
+        dz = xp.array(layer_positions[j + 1]) - z_vals  # shape (pts,)
 
         if pol == "s":
             delta = (2 * np.pi / wl) * dz * complex(N) * complex(cos_theta)
         else:
             delta = (2 * np.pi / wl) * dz * complex(N) * complex(np.cos(theta))
 
-        cos_d = xp.cos(delta)   # (pts,)
-        sin_d = xp.sin(delta)   # (pts,)
+        cos_d = xp.cos(delta)  # (pts,)
+        sin_d = xp.sin(delta)  # (pts,)
 
         eta_xp = xp.array(complex(eta))
 
@@ -255,7 +281,7 @@ def _compute_field_profile(
 
         # Contracted product:  (M_z @ M_sub)[0,:] and [1,:]
         # [M_z @ M_sub][row, col] = sum_k M_z[row,k] * M_sub[k,col]
-        m_sub_xp = xp.asarray(M_sub)   # (2,2)
+        m_sub_xp = xp.asarray(M_sub)  # (2,2)
         # row 0
         r0c0 = m00 * m_sub_xp[0, 0] + m01 * m_sub_xp[1, 0]
         r0c1 = m00 * m_sub_xp[0, 1] + m01 * m_sub_xp[1, 1]
@@ -263,7 +289,7 @@ def _compute_field_profile(
         r1c0 = m10 * m_sub_xp[0, 0] + m11 * m_sub_xp[1, 0]
         r1c1 = m10 * m_sub_xp[0, 1] + m11 * m_sub_xp[1, 1]
 
-        t_xp     = xp.array(complex(t))
+        t_xp = xp.array(complex(t))
         eta_sub_xp = xp.array(complex(all_eta[-1]))
 
         E_t = r0c0 * t_xp + r0c1 * t_xp * eta_sub_xp
@@ -275,7 +301,7 @@ def _compute_field_profile(
             N_med_xp = xp.array(complex(N_medium))
             N_xp = xp.array(complex(N))
             admitt_xp = xp.array(admitt)
-            Ez = -H_t * N_med_xp * xp.sin(xp.array(theta_0)) / (N_xp ** 2 * admitt_xp)
+            Ez = -H_t * N_med_xp * xp.sin(xp.array(theta_0)) / (N_xp**2 * admitt_xp)
             field_seg = xp.abs(E_t) ** 2 + xp.abs(Ez) ** 2
 
         field_layer_segments.append(field_seg)

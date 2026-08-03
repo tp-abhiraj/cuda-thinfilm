@@ -1,8 +1,10 @@
 """Tests for bundled AM1.5G solar spectrum and photocurrent calculation."""
+
 import numpy as np
 import pytest
+
 from cuda_thinfilm import ThinFilmStack
-from cuda_thinfilm.solar import photocurrent, _load_bundled_am15g
+from cuda_thinfilm.solar import _load_bundled_am15g, photocurrent
 
 
 def test_bundled_am15g_loads():
