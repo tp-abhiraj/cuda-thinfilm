@@ -1,0 +1,2 @@
+recursive-include src/cuda_thinfilm/data *.csv *.json
+include src/cuda_thinfilm/py.typed

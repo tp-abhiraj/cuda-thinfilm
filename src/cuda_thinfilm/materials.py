@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import warnings
 from importlib.resources import files
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -22,7 +23,13 @@ def _load_database() -> None:
     if _DATABASE:
         return
     try:
-        path = files("cuda_thinfilm.data").joinpath("materialLibrary.json")
+        try:
+            path = files("cuda_thinfilm.data").joinpath("materialLibrary.json")
+            if not path.is_file():
+                path = Path(__file__).parent / "data" / "materialLibrary.json"
+        except Exception:
+            path = Path(__file__).parent / "data" / "materialLibrary.json"
+
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
         for entry in data:

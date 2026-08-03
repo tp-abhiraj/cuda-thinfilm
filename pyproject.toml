@@ -37,7 +37,8 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=1.23",
-    "scipy>=1.9"
+    "scipy>=1.9",
+    "pyyaml>=6.0"
 ]
 
 [tool.setuptools]
@@ -48,6 +49,10 @@ cuda_thinfilm = [
     "py.typed",
     "data/*.json",
     "data/*.csv"
+]
+"cuda_thinfilm.data" = [
+    "*.json",
+    "*.csv"
 ]
 
 [project.optional-dependencies]
@@ -62,6 +67,7 @@ plot = [
 ]
 dev = [
     "pytest>=7",
+    "pyyaml>=6.0",
     "build",
     "twine"
 ]

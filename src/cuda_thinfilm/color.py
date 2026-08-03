@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 from importlib.resources import files
+from pathlib import Path
 from typing import List, Optional, Union
 
 import numpy as np
@@ -21,6 +22,19 @@ Y_N = 100.000
 Z_N = 108.883
 
 
+def _get_data_file(filename: str):
+    try:
+        p = files("cuda_thinfilm.data").joinpath(filename)
+        if p.is_file():
+            return p
+    except Exception:
+        pass
+    local_p = Path(__file__).parent / "data" / filename
+    if local_p.is_file():
+        return local_p
+    raise FileNotFoundError(f"Data file {filename} not found.")
+
+
 def _load_color_data() -> None:
     """Load packaged CIE color matching functions and D65 spectral data."""
     global _CIE_GRID, _CIE_X, _CIE_Y, _CIE_Z, _D65_SPD
@@ -28,7 +42,7 @@ def _load_color_data() -> None:
         return
 
     try:
-        cie_path = files("cuda_thinfilm.data").joinpath("cie_1931_2deg_5nm.csv")
+        cie_path = _get_data_file("cie_1931_2deg_5nm.csv")
         with cie_path.open("r", encoding="utf-8") as f:
             reader = csv.reader(f)
             next(reader)  # skip header
@@ -39,7 +53,7 @@ def _load_color_data() -> None:
         _CIE_Y = cie_data[:, 2]
         _CIE_Z = cie_data[:, 3]
 
-        d65_path = files("cuda_thinfilm.data").joinpath("d65_5nm.csv")
+        d65_path = _get_data_file("d65_5nm.csv")
         with d65_path.open("r", encoding="utf-8") as f:
             reader = csv.reader(f)
             next(reader)  # skip header
