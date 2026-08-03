@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "cuda-thinfilm: A GPU-Accelerated Open-Source Platform for Multilayer Optical Coating Design, Optimization, and Advanced Photonic Analysis"
+message: "If you use this software, please cite it."
+type: software
+authors:
+  - given-names: "Abhiraj"
+version: "1.0.0"
+date-released: "2026-06-05"
+repository-code: "https://github.com/Abhiraj/cuda-thinfilm"
+license: "MIT"
