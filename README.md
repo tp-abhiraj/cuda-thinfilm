@@ -1,6 +1,6 @@
 # cuda-thinfilm
 
-[![CI Status](https://github.com/tp-abhiraj/cuda-thinfilm/workflows/CI/badge.svg)](https://github.com/tp-abhiraj/cuda-thinfilm/actions)
+[![CI](https://github.com/tp-abhiraj/cuda-thinfilm/actions/workflows/ci.yml/badge.svg)](https://github.com/tp-abhiraj/cuda-thinfilm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org)
 
