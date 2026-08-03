@@ -194,7 +194,7 @@ if CUDA_AVAILABLE and cp is not None:
             double sin_start = sin(theta_0);
             complex<double> n_med = N_med[wl_idx];
             complex<double> n_sub = N_sub[wl_idx];
-            
+
             complex<double> sin_sub = n_med * sin_start / n_sub;
             complex<double> cos_sub = sqrt(1.0 - sin_sub * sin_sub);
             complex<double> cos_med = cos(theta_0);

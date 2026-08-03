@@ -697,7 +697,6 @@ class ThinFilmStack:
         """
         Core Transfer Matrix Solver — uses compiled CUDA ElementwiseKernels when on GPU.
         """
-        xp = cp if self._use_cuda else np
 
         if self._use_cuda and CUDA_AVAILABLE:
             from cuda_thinfilm.gpu_utils import _CUDA_TMM_SINGLE_KERNEL
@@ -754,9 +753,9 @@ class ThinFilmStack:
         m11_p = m11_s.copy()
 
         num_layers = N_lay.shape[0]
-        for l in range(num_layers):
-            N = N_lay[l]
-            d = thick[l]
+        for layer_idx in range(num_layers):
+            N = N_lay[layer_idx]
+            d = thick[layer_idx]
 
             cos_term = np.sqrt(N * N - (N_med * sin_start) ** 2)
 
@@ -822,7 +821,6 @@ class ThinFilmStack:
         Batched TMM solver over thickness designs on GPU/CPU.
         Returns matrices of shape (num_designs, num_wavelengths).
         """
-        xp = cp if self._use_cuda else np
 
         if self._use_cuda and CUDA_AVAILABLE:
             from cuda_thinfilm.gpu_utils import _CUDA_TMM_BATCH_THICKNESS_KERNEL
@@ -884,9 +882,9 @@ class ThinFilmStack:
         m11_p = m11_s.copy()
 
         num_layers = N_lay.shape[0]
-        for l in range(num_layers):
-            N = N_lay[l]
-            d = thick[:, l][:, None]
+        for layer_idx in range(num_layers):
+            N = N_lay[layer_idx]
+            d = thick[:, layer_idx][:, None]
 
             cos_term = np.sqrt(N * N - (N_med * sin_start) ** 2)
 
@@ -952,7 +950,6 @@ class ThinFilmStack:
         Batched TMM solver over angles (angles_deg_array) on GPU/CPU.
         Returns matrices of shape (num_angles, num_wavelengths).
         """
-        xp = cp if self._use_cuda else np
 
         if self._use_cuda and CUDA_AVAILABLE:
             from cuda_thinfilm.gpu_utils import _CUDA_TMM_BATCH_ANGLES_KERNEL
@@ -1017,9 +1014,9 @@ class ThinFilmStack:
         m11_p = m11_s.copy()
 
         num_layers = N_lay.shape[0]
-        for l in range(num_layers):
-            N = N_lay[l]
-            d = thick[l]
+        for layer_idx in range(num_layers):
+            N = N_lay[layer_idx]
+            d = thick[layer_idx]
 
             cos_term = np.sqrt(N[None, :] ** 2 - (N_med[None, :] * sin_start) ** 2)
 
@@ -1139,7 +1136,7 @@ class ThinFilmStack:
         angles = xp.asarray(angles_deg_array, dtype=xp.float64)
 
         N_medium, N_substrate, N_layers = self._get_cached_optical_constants(xp)
-        thick = xp.asarray([l["thickness_nm"] for l in self.layers], dtype=xp.float64)
+        thick = xp.asarray([layer["thickness_nm"] for layer in self.layers], dtype=xp.float64)
 
         rs, ts, rp, tp = self._calculate_tmm_batch_angles(
             N_medium, N_substrate, N_layers, thick, angles, keep_on_gpu=True

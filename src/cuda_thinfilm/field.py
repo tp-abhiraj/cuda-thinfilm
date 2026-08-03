@@ -66,7 +66,7 @@ def calculate_field_distribution(
     n_sub, k_sub = get_nk(substrate, [wl])
     N_substrate = n_sub[0] - 1j * k_sub[0]
 
-    num_layers = len(layers)
+    len(layers)
     N_layers = []
     thicknesses = []
 

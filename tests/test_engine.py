@@ -105,7 +105,6 @@ def test_grazing_incidence_p_polarization_guard():
     )
     stack.add_layer(0.0, thickness_nm=10.0)
 
-    original = stack._calculate_tmm
 
     def _raise_on_zero(*args, **kwargs):
         raise ValueError(

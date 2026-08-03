@@ -35,7 +35,7 @@ def main():
     stack.add_layer("a-Si", thickness_nm=120.0)
     stack.add_layer("a-SiN", thickness_nm=50.0)
 
-    print(f"Stack layers: {[l['material'] for l in stack.layers]}")
+    print(f"Stack layers: {[lay['material'] for lay in stack.layers]}")
 
     # Compute the Jones matrix for reflection
     # Shape of Jones matrix: (num_wavelengths, 2, 2)
@@ -81,12 +81,10 @@ def main():
 
     # Check if the refractiveindex package is installed
     try:
-        import refractiveindex
+        import refractiveindex  # noqa: F401
 
-        package_installed = True
         print("[Status] 'refractiveindex' package is installed. Querying data...")
     except ImportError:
-        package_installed = False
         print(
             "[Status] 'refractiveindex' package is NOT installed. Demonstrating graceful error handling."
         )

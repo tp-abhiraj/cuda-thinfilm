@@ -171,7 +171,7 @@ def _propagate_smatrix_pol(
         # If there is a next layer (j < num_layers), propagate through it
         if j < num_layers:
             d = thicknesses[j]
-            N = N_layers[j]
+            N_layers[j]
             cos_theta = cos_layers[j]
 
             # Phase thickness (delta)

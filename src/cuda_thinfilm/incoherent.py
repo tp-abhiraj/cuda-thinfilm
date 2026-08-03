@@ -30,9 +30,9 @@ def calculate_tmm_custom(
     M_p[:, 0, 0] = 1.0
     M_p[:, 1, 1] = 1.0
 
-    for l in range(num_layers):
-        N = N_layers[l]
-        d = thicknesses[l]
+    for layer_idx in range(num_layers):
+        N = N_layers[layer_idx]
+        d = thicknesses[layer_idx]
 
         q = np.sqrt(N**2 - kx**2)
         eta_s = admitt * q

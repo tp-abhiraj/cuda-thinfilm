@@ -133,7 +133,7 @@ def optimize_stack(
         )
         effective_merit = MeritFunction(targets=[t_obj], metric=metric)
         if metric == "weighted_mse" and weights is not None:
-            w_sub = weights[mask] if len(weights) == len(wavelengths) else weights
+            weights[mask] if len(weights) == len(wavelengths) else weights
             t_obj.weight = 1.0
 
     # Define objective function (supports both 1D single vector and 2D population batch)

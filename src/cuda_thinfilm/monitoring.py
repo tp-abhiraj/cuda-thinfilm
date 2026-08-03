@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 from scipy.signal import argrelextrema
@@ -259,7 +259,7 @@ def monitoring_curve(
     thickness_arr = np.linspace(t_min, t_max, samples)
 
     orig_wls = stack.wavelengths
-    orig_layers = [dict(l) for l in stack.layers]
+    orig_layers = [dict(layer) for layer in stack.layers]
 
     signal = []
     try:
@@ -316,7 +316,7 @@ def growth_spectrum(
     t_min, t_max = thickness_range_nm
     thickness_arr = np.linspace(t_min, t_max, samples)
 
-    orig_layers = [dict(l) for l in stack.layers]
+    orig_layers = [dict(layer) for layer in stack.layers]
 
     R_vs_t = []
     T_vs_t = []

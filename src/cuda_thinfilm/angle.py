@@ -53,7 +53,7 @@ def scan_angle_wavelength(
         # Ellipsometry grids in 1 batched GPU calculation
         xp = get_xp(getattr(stack, "_use_cuda", False))
         N_medium, N_substrate, N_layers = stack._get_cached_optical_constants(xp)
-        thick = xp.asarray([l["thickness_nm"] for l in stack.layers], dtype=xp.float64)
+        thick = xp.asarray([layer["thickness_nm"] for layer in stack.layers], dtype=xp.float64)
         rs, ts, rp, tp = stack._calculate_tmm_batch_angles(
             N_medium, N_substrate, N_layers, thick, angles_deg, keep_on_gpu=True
         )
@@ -140,7 +140,7 @@ def cone_average(
         if norm == 0:
             norm = 1e-30
 
-        xp = get_xp(getattr(stack, "_use_cuda", False))
+        get_xp(getattr(stack, "_use_cuda", False))
         R_avg = _trapezoid(R_grid * weights[:, None], alphas, axis=0) / norm
         T_avg = _trapezoid(T_grid * weights[:, None], alphas, axis=0) / norm
         A_avg = _trapezoid(A_grid * weights[:, None], alphas, axis=0) / norm

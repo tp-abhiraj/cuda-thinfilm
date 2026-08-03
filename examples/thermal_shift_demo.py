@@ -17,7 +17,7 @@ def main():
     # and thermal expansion coefficient alpha ~ 2.6e-6 /K
     telecom_wls = np.linspace(1500, 1600, 101)
 
-    si_temp = Material.constant(
+    Material.constant(
         name="Si_Thermal",
         n=3.45,
         k=0.0,

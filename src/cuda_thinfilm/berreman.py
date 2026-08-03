@@ -274,11 +274,11 @@ def calculate_berreman(
     q_inc_arr = np.sqrt(N_inc_arr**2 - kx_arr**2)
     q_sub_arr = np.sqrt(N_sub_arr**2 - kx_arr**2)
 
-    eta_med_s = admitt * q_inc_arr
-    eta_med_p = admitt * (N_inc_arr**2) / q_inc_arr
+    admitt * q_inc_arr
+    admitt * (N_inc_arr**2) / q_inc_arr
 
-    eta_sub_s = admitt * q_sub_arr
-    eta_sub_p = admitt * (N_sub_arr**2) / q_sub_arr
+    admitt * q_sub_arr
+    admitt * (N_sub_arr**2) / q_sub_arr
 
     R_ss_val = np.abs(r_ss) ** 2
     R_sp_val = np.abs(r_sp) ** 2

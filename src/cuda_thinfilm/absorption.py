@@ -111,8 +111,8 @@ def _compute_layer_absorption_single(
     thicknesses_xp = xp.array(thicknesses, dtype=float)
 
     N_med_xp = all_N_xp[0]
-    N_sub_xp = all_N_xp[-1]
-    N_lay_xp = all_N_xp[1:-1]
+    all_N_xp[-1]
+    all_N_xp[1:-1]
 
     # Calculate propagation angles and admittances
     sin_start = N_med_xp * xp.sin(theta_0)

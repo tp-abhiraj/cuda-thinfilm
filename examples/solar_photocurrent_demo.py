@@ -19,7 +19,7 @@ def main():
     try:
         print("Attempting to calculate active layer photocurrent (Jsc)...")
         # index 1 is active layer
-        jsc = stack.photocurrent(
+        stack.photocurrent(
             solar_spectrum="AM1.5G",
             active_layer_index=1,
             iqe=0.95,

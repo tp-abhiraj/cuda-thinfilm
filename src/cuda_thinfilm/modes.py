@@ -49,9 +49,9 @@ def modal_condition(
         M_s = np.eye(2, dtype=complex)
         M_p = np.eye(2, dtype=complex)
 
-        for l in range(num_layers):
-            N = N_layers[l]
-            d = thicknesses[l]
+        for layer_idx in range(num_layers):
+            N = N_layers[layer_idx]
+            d = thicknesses[layer_idx]
 
             q = np.sqrt(N**2 - neff_complex**2)
             eta_s = stack.admitt * q
@@ -166,7 +166,7 @@ def find_modes(
         if res.success:
             n_eff_fit = res.x[0]
             k_eff_fit = res.x[1]
-            neff_fit = n_eff_fit + 1j * k_eff_fit
+            n_eff_fit + 1j * k_eff_fit
 
             # Check if it lies within the search range
             if n_eff_fit < beta_range[0] or n_eff_fit > beta_range[1]:
