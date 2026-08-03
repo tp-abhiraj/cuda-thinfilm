@@ -67,9 +67,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Abhiraj/cuda-thinfilm"
-Repository = "https://github.com/Abhiraj/cuda-thinfilm"
-Issues = "https://github.com/Abhiraj/cuda-thinfilm/issues"
+Homepage = "https://github.com/tp-abhiraj/cuda-thinfilm"
+Repository = "https://github.com/tp-abhiraj/cuda-thinfilm"
+Issues = "https://github.com/tp-abhiraj/cuda-thinfilm/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

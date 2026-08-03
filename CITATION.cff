@@ -6,5 +6,5 @@ authors:
   - given-names: "Abhiraj"
 version: "1.0.0"
 date-released: "2026-06-05"
-repository-code: "https://github.com/Abhiraj/cuda-thinfilm"
+repository-code: "https://github.com/tp-abhiraj/cuda-thinfilm"
 license: "MIT"

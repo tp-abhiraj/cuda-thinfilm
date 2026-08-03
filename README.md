@@ -1,6 +1,6 @@
 # cuda-thinfilm
 
-[![CI Status](https://github.com/Abhiraj/cuda-thinfilm/workflows/CI/badge.svg)](https://github.com/Abhiraj/cuda-thinfilm/actions)
+[![CI Status](https://github.com/tp-abhiraj/cuda-thinfilm/workflows/CI/badge.svg)](https://github.com/tp-abhiraj/cuda-thinfilm/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org)
 
@@ -55,7 +55,7 @@ mat = Material.refractive_index_info('SiO2', shelf='main', book='SiO2', page='Ma
 
 ### Developer Installation
 ```bash
-git clone https://github.com/Abhiraj/cuda-thinfilm.git
+git clone https://github.com/tp-abhiraj/cuda-thinfilm.git
 cd cuda-thinfilm
 pip install -e ".[dev]"
 ```
@@ -205,7 +205,7 @@ If you use `cuda-thinfilm` in your research or publications, please cite:
   title = {cuda-thinfilm: A GPU-Accelerated Open-Source Platform for Multilayer Optical Coating Design, Optimization, and Advanced Photonic Analysis},
   version = {1.0.0},
   year = {2026},
-  url = {https://github.com/Abhiraj/cuda-thinfilm}
+  url = {https://github.com/tp-abhiraj/cuda-thinfilm}
 }
 ```
 
