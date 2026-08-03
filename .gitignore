@@ -42,8 +42,7 @@ venv/
 *.jpeg
 *.svg
 *.csv
-paper_text.txt
-paper_text_utf8.txt
+paper/
 
 # IDE & OS settings
 .vscode/
