@@ -36,13 +36,7 @@ MANIFEST
 env/
 venv/
 
-# Generated benchmark & demo outputs
-*.png
-*.jpg
-*.jpeg
-*.svg
-*.csv
-paper/
+
 
 # IDE & OS settings
 .vscode/
