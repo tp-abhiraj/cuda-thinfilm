@@ -145,6 +145,6 @@ ax2.text(0.03, 0.10,
          bbox=dict(boxstyle="round,pad=0.3", fc="#eaffea", ec="#99cc99", alpha=0.95))
 
 fig.tight_layout()
-fig.savefig("For_Paper/fig5_coherence.pdf", bbox_inches="tight")
-fig.savefig("For_Paper/fig5_coherence.png", dpi=1080, bbox_inches="tight")
+fig.savefig("demonstration/fig5_coherence.pdf", bbox_inches="tight")
+fig.savefig("demonstration/fig5_coherence.png", dpi=1080, bbox_inches="tight")
 print("[OK] Saved fig5_coherence.pdf / .png")

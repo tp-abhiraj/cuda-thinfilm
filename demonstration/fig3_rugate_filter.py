@@ -127,6 +127,6 @@ ax2.set_ylim(-2, 102)
 ax2.legend(loc="upper left", framealpha=0.9)
 
 fig.tight_layout()
-fig.savefig("For_Paper/fig3_rugate_filter.pdf", bbox_inches="tight")
-fig.savefig("For_Paper/fig3_rugate_filter.png", dpi=1080, bbox_inches="tight")
+fig.savefig("demonstration/fig3_rugate_filter.pdf", bbox_inches="tight")
+fig.savefig("demonstration/fig3_rugate_filter.png", dpi=1080, bbox_inches="tight")
 print("[OK] Saved fig3_rugate_filter.pdf / .png")

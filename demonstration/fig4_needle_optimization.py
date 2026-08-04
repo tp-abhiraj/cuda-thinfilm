@@ -122,6 +122,6 @@ ax2.set_ylim(-0.3, None)
 ax2.legend(loc="upper right", framealpha=0.9)
 
 fig.tight_layout()
-fig.savefig("For_Paper/fig4_needle_optimization.pdf", bbox_inches="tight")
-fig.savefig("For_Paper/fig4_needle_optimization.png", dpi=1080, bbox_inches="tight")
+fig.savefig("demonstration/fig4_needle_optimization.pdf", bbox_inches="tight")
+fig.savefig("demonstration/fig4_needle_optimization.png", dpi=1080, bbox_inches="tight")
 print("[OK] Saved fig4_needle_optimization.pdf / .png")

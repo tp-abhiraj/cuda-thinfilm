@@ -138,6 +138,6 @@ for (r, c), cell in tbl.get_celld().items():
         cell.set_facecolor("#f8f8f8" if r % 2 == 0 else "white")"""
 
 fig.tight_layout()
-fig.savefig("For_Paper/fig1_antireflection_without_table.pdf", bbox_inches="tight")
-fig.savefig("For_Paper/fig1_antireflection_without_table.png", dpi=2160, bbox_inches="tight")
+fig.savefig("demonstration/fig1_antireflection_without_table.pdf", bbox_inches="tight")
+fig.savefig("demonstration/fig1_antireflection_without_table.png", dpi=2160, bbox_inches="tight")
 print("[OK] Saved fig1_antireflection_without_table.pdf / .png")

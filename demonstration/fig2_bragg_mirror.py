@@ -124,6 +124,6 @@ ax2.text(0.03, 0.97,
          bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#cccccc", alpha=0.9))
 
 fig.tight_layout()
-fig.savefig("For_Paper/fig2_bragg_mirror.pdf", bbox_inches="tight")
-fig.savefig("For_Paper/fig2_bragg_mirror.png", dpi=1080, bbox_inches="tight")
+fig.savefig("demonstration/fig2_bragg_mirror.pdf", bbox_inches="tight")
+fig.savefig("demonstration/fig2_bragg_mirror.png", dpi=1080, bbox_inches="tight")
 print("[OK] Saved fig2_bragg_mirror.pdf / .png")
