@@ -201,7 +201,7 @@ If you use `cuda-thinfilm` in your research or publications, please cite:
 
 ```bibtex
 @software{cuda_thinfilm_2026,
-  author = {Abhiraj},
+  author = {Abhiraj T P , Dr. Rajesh Cheruku},
   title = {cuda-thinfilm: A GPU-Accelerated Open-Source Platform for Multilayer Optical Coating Design, Optimization, and Advanced Photonic Analysis},
   version = {1.0.0},
   year = {2026},
