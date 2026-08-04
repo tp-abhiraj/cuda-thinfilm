@@ -206,6 +206,7 @@ If you use `cuda-thinfilm` in your research or publications, please cite:
   version = {1.0.0},
   year = {2026},
   url = {https://github.com/tp-abhiraj/cuda-thinfilm}
+  note = {Archived on Zenodo: https://doi.org/10.5281/zenodo.21791451}
 }
 ```
 
