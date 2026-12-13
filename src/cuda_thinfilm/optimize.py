@@ -189,4 +189,6 @@ def optimize_stack(
         "initial_error": float(initial_error),
         "final_error": float(final_error),
         "message": str(opt_res.message),
+        "nfev": int(getattr(opt_res, "nfev", -1)),
+        "nit": int(getattr(opt_res, "nit", -1)),
     }

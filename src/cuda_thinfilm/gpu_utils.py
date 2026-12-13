@@ -41,6 +41,24 @@ def get_xp(use_cuda: bool = True):
     return np
 
 
+def _decaying_branch(N: Any, cos_theta: Any, xp=None) -> Any:
+    """
+    Select the physical branch of the complex cosine in a semi-infinite medium.
+
+    With the convention N = n - ik and plane waves exp[i(wt - k0 q z)],
+    a wave that propagates or decays away from the interface requires
+    Im(q) <= 0, where q = N cos(theta) = sqrt(N^2 - (N0 sin theta0)^2).
+    NumPy/CuPy return the principal square root (Re >= 0), which gives
+    Im(q) > 0 for evanescent waves in a lossless exit medium (e.g. total
+    internal reflection, Kretschmann/ATR geometries). In that case the
+    sign of cos(theta) is flipped so that the transmitted field decays.
+    """
+    if xp is None:
+        xp = np
+    q = N * cos_theta
+    return xp.where(xp.imag(q) > 0.0, -cos_theta, cos_theta)
+
+
 def to_numpy(arr: Any) -> np.ndarray:
     """
     Safely transfer an array from GPU to CPU (no-op when already on CPU).
@@ -197,6 +215,7 @@ if CUDA_AVAILABLE and cp is not None:
 
             complex<double> sin_sub = n_med * sin_start / n_sub;
             complex<double> cos_sub = sqrt(1.0 - sin_sub * sin_sub);
+            if ((n_sub * cos_sub).imag() > 0.0) { cos_sub = -cos_sub; }
             complex<double> cos_med = cos(theta_0);
 
             complex<double> eta_med_s = admitt * n_med * cos_med;
@@ -269,6 +288,7 @@ if CUDA_AVAILABLE and cp is not None:
 
             complex<double> sin_sub = n_med * sin_start / n_sub;
             complex<double> cos_sub = sqrt(1.0 - sin_sub * sin_sub);
+            if ((n_sub * cos_sub).imag() > 0.0) { cos_sub = -cos_sub; }
             complex<double> cos_med = cos(theta_0);
 
             complex<double> eta_med_s = admitt * n_med * cos_med;
@@ -342,6 +362,7 @@ if CUDA_AVAILABLE and cp is not None:
 
             complex<double> sin_sub = n_med * sin_start / n_sub;
             complex<double> cos_sub = sqrt(1.0 - sin_sub * sin_sub);
+            if ((n_sub * cos_sub).imag() > 0.0) { cos_sub = -cos_sub; }
             complex<double> cos_med = cos(theta_0);
 
             complex<double> eta_med_s = admitt * n_med * cos_med;

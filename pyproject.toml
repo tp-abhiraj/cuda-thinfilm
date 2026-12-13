@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cuda-thinfilm"
-version = "1.0.0"
+version = "1.1.0"
 description = "A GPU-Accelerated Open-Source Platform for Multilayer Optical Coating Design, Optimization, and Advanced Photonic Analysis"
 readme = "README.md"
 requires-python = ">=3.10"

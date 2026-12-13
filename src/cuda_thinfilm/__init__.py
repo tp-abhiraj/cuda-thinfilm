@@ -72,7 +72,7 @@ from cuda_thinfilm.thermal_radiation import (
 )
 from cuda_thinfilm.tolerance import run_monte_carlo_tolerance
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "ThinFilmStack",

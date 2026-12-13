@@ -1,0 +1,58 @@
+{
+  "band_nm": [
+    400.0,
+    800.0
+  ],
+  "mean_R_percent": {
+    "uncoated": 4.2526675406259855,
+    "single_MgF2": 1.6025392193013057,
+    "six_layer_optimised": 0.28848875660389783
+  },
+  "max_R_percent_in_band": {
+    "single_MgF2": 2.3349673607009525,
+    "six_layer_optimised": 1.4238349126727685
+  },
+  "merit_Eq87": {
+    "single_MgF2": 0.0002626502183002228,
+    "six_layer_optimised": 1.3297229690031689e-05
+  },
+  "materials_air_to_substrate": [
+    "MgF2",
+    "TiO2",
+    "SiO2",
+    "TiO2",
+    "SiO2",
+    "TiO2"
+  ],
+  "optimised_thickness_nm": [
+    92.55445742769778,
+    16.666641105881197,
+    14.029049449920834,
+    103.08877018247256,
+    26.7477310904071,
+    15.982294443623815
+  ],
+  "single_MgF2_thickness_nm": 99.32100548974284,
+  "optimizer": {
+    "method": "differential_evolution",
+    "seed": 3,
+    "popsize": 40,
+    "maxiter": 600,
+    "result": {
+      "success": true,
+      "optimized_thicknesses": [
+        92.55445742769778,
+        16.666641105881197,
+        14.029049449920834,
+        103.08877018247256,
+        26.7477310904071,
+        15.982294443623815
+      ],
+      "initial_error": 6.400562501827949e-05,
+      "final_error": 1.3297229690031689e-05,
+      "message": "Optimization terminated successfully.",
+      "nfev": 256,
+      "nit": 255
+    }
+  }
+}

@@ -118,9 +118,11 @@ def _compute_layer_absorption_single(
     sin_start = N_med_xp * xp.sin(theta_0)
     all_eta = []
     all_cos = []
-    for N in all_N_xp:
+    for idx_N, N in enumerate(all_N_xp):
         sin_theta = sin_start / N
         cos_theta = xp.sqrt(1.0 - sin_theta**2)
+        if idx_N == len(all_N_xp) - 1:
+            cos_theta = xp.where(xp.imag(N * cos_theta) > 0.0, -cos_theta, cos_theta)
         all_cos.append(cos_theta)
         if pol == "s":
             all_eta.append(admitt * N * cos_theta)
@@ -172,7 +174,11 @@ def _compute_layer_absorption_single(
     else:
         t = xp.cos(theta_0) * (1.0 + rho) / B
 
+    # Incident power flux for unit incident field amplitude.  For p-polarization
+    # the tangential incident amplitude is cos(theta_0), hence the |cos|^2 factor.
     S_inc = xp.real(eta_med)
+    if pol == "p":
+        S_inc = S_inc * xp.abs(xp.cos(theta_0)) ** 2
     if float(xp.abs(S_inc)) < 1e-30:
         S_inc = xp.array(1e-30, dtype=xp.float64)
 
@@ -290,8 +296,13 @@ def calculate_spatial_absorption_profile(
             alpha_val = (4.0 * np.pi * n_layers[idx] * k_layers[idx] / (wl * 1e-9)) * 1e-9
             alpha_arr[mask_layer] = alpha_val
 
+    # Normalize to the incident power flux so that the integral of the profile
+    # over layer j equals its absorptance A_j:  Q(z) = n alpha |E|^2 / Re(N0 cos(theta0)).
+    norm_inc = float(np.real(complex(n_med[0] - 1j * k_med[0]) * np.cos(np.radians(angle_deg))))
+    if norm_inc <= 0.0:
+        norm_inc = 1.0
     field_xp = xp.asarray(field_intensity)
-    absorbed_xp = field_xp * alpha_arr
+    absorbed_xp = field_xp * alpha_arr / norm_inc
 
     if xp is not np:
         from cuda_thinfilm.gpu_utils import to_numpy
