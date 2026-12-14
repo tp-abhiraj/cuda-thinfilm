@@ -8,7 +8,6 @@ from scipy.optimize import differential_evolution, minimize
 from cuda_thinfilm.exceptions import InvalidLayerError, OptimizationTargetError
 from cuda_thinfilm.gpu_utils import get_xp
 
-
 _GRADIENT_METHODS = {"L-BFGS-B", "TNC", "SLSQP", "BFGS", "CG", "TRUST-CONSTR"}
 _REL_STEP = float(np.sqrt(np.finfo(float).eps))
 
@@ -193,7 +192,6 @@ def optimize_stack(
             # instead of N+1 sequential single-design calls. Step sizes follow SciPy's
             # default 2-point rule (h = sqrt(eps) * max(1, |x|)), with a backward step
             # where the forward step would leave the bounds.
-            lb = np.array([-np.inf if b[0] is None else b[0] for b in bounds], dtype=float)
             ub = np.array([np.inf if b[1] is None else b[1] for b in bounds], dtype=float)
             counter = {"designs": 0}
 

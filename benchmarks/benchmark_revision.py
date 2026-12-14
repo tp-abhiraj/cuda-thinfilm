@@ -94,15 +94,23 @@ except Exception:  # pragma: no cover
 def tmm_compiled(N_lay, d, N_med, N_sub, wl, sin0, cos0):
     """One loop iteration per wavelength (like one CUDA thread); identical algebra."""
     L, W = N_lay.shape
-    rs = np.empty(W, np.complex128); ts = np.empty(W, np.complex128)
-    rp = np.empty(W, np.complex128); tp = np.empty(W, np.complex128)
+    rs = np.empty(W, np.complex128)
+    ts = np.empty(W, np.complex128)
+    rp = np.empty(W, np.complex128)
+    tp = np.empty(W, np.complex128)
     for w in prange(W):
         nm = N_med[w]
         kx = nm * sin0
         kx2 = kx * kx
         k0 = 2.0 * np.pi / wl[w]
-        s00 = 1.0 + 0j; s01 = 0j; s10 = 0j; s11 = 1.0 + 0j
-        p00 = 1.0 + 0j; p01 = 0j; p10 = 0j; p11 = 1.0 + 0j
+        s00 = 1.0 + 0j
+        s01 = 0j
+        s10 = 0j
+        s11 = 1.0 + 0j
+        p00 = 1.0 + 0j
+        p01 = 0j
+        p10 = 0j
+        p11 = 1.0 + 0j
         for j in range(L):
             N = N_lay[j, w]
             q = cmath.sqrt(N * N - kx2)
@@ -111,25 +119,43 @@ def tmm_compiled(N_lay, d, N_med, N_sub, wl, sin0, cos0):
             delta = k0 * d[j] * q
             c = cmath.cos(delta)
             s = cmath.sin(delta)
-            a01 = 1j * s / es; a10 = 1j * es * s
-            t00 = s00 * c + s01 * a10; t01 = s00 * a01 + s01 * c
-            t10 = s10 * c + s11 * a10; t11 = s10 * a01 + s11 * c
-            s00 = t00; s01 = t01; s10 = t10; s11 = t11
-            a01 = 1j * s / ep; a10 = 1j * ep * s
-            t00 = p00 * c + p01 * a10; t01 = p00 * a01 + p01 * c
-            t10 = p10 * c + p11 * a10; t11 = p10 * a01 + p11 * c
-            p00 = t00; p01 = t01; p10 = t10; p11 = t11
+            a01 = 1j * s / es
+            a10 = 1j * es * s
+            t00 = s00 * c + s01 * a10
+            t01 = s00 * a01 + s01 * c
+            t10 = s10 * c + s11 * a10
+            t11 = s10 * a01 + s11 * c
+            s00 = t00
+            s01 = t01
+            s10 = t10
+            s11 = t11
+            a01 = 1j * s / ep
+            a10 = 1j * ep * s
+            t00 = p00 * c + p01 * a10
+            t01 = p00 * a01 + p01 * c
+            t10 = p10 * c + p11 * a10
+            t11 = p10 * a01 + p11 * c
+            p00 = t00
+            p01 = t01
+            p10 = t10
+            p11 = t11
         ns = N_sub[w]
         ss = nm * sin0 / ns
         cs = cmath.sqrt(1.0 - ss * ss)
         if (ns * cs).imag > 0.0:
             cs = -cs
-        em = ADMITT * nm * cos0; esub = ADMITT * ns * cs
-        B = s00 + s01 * esub; C = s10 + s11 * esub
-        rs[w] = (em * B - C) / (em * B + C); ts[w] = 2.0 * em / (em * B + C)
-        em = ADMITT * nm / cos0; esub = ADMITT * ns / cs
-        B = p00 + p01 * esub; C = p10 + p11 * esub
-        rp[w] = (em * B - C) / (em * B + C); tp[w] = 2.0 * em / (em * B + C)
+        em = ADMITT * nm * cos0
+        esub = ADMITT * ns * cs
+        B = s00 + s01 * esub
+        C = s10 + s11 * esub
+        rs[w] = (em * B - C) / (em * B + C)
+        ts[w] = 2.0 * em / (em * B + C)
+        em = ADMITT * nm / cos0
+        esub = ADMITT * ns / cs
+        B = p00 + p01 * esub
+        C = p10 + p11 * esub
+        rp[w] = (em * B - C) / (em * B + C)
+        tp[w] = 2.0 * em / (em * B + C)
     return rs, ts, rp, tp
 
 
