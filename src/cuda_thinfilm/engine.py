@@ -10,7 +10,7 @@ from cuda_thinfilm.exceptions import (
     InvalidLayerError,
     InvalidPolarizationError,
 )
-from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, _decaying_branch, cp, get_xp, to_numpy
+from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, _decaying_branch, cp, to_numpy
 from cuda_thinfilm.typing import ArrayLike
 
 
