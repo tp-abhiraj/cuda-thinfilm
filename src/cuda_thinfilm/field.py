@@ -154,9 +154,12 @@ def _compute_field_profile(
     all_cos = []
     all_eta = []
 
-    for N in all_N:
+    for idx_N, N in enumerate(all_N):
         sin_theta = sin_start / complex(N)
         cos_theta = np.sqrt(complex(1.0 - sin_theta**2))
+        if idx_N == len(all_N) - 1 and (complex(N) * cos_theta).imag > 0.0:
+            # Decaying branch in the semi-infinite exit medium (Im q <= 0).
+            cos_theta = -cos_theta
         all_theta.append(np.arcsin(sin_theta))
         all_cos.append(cos_theta)
         if pol == "s":
@@ -237,14 +240,17 @@ def _compute_field_profile(
     z_med = xp.asarray(z_med_np)
     kz_med_xp = xp.array(kz_med)
 
+    # Convention: N = n - ik, time dependence exp(+i w t); a forward wave is
+    # exp(-i kz z) and the reflected wave exp(+i kz z) (z measured from the
+    # front surface).  rho is the tangential-field reflection coefficient.
+    val_f = xp.exp(-1j * kz_med_xp * z_med)
+    val_b = xp.exp(1j * kz_med_xp * z_med)
     if pol == "s":
-        E_med = xp.exp(1j * kz_med_xp * z_med) + xp.array(rho) * xp.exp(-1j * kz_med_xp * z_med)
+        E_med = val_f + xp.array(rho) * val_b
         field_med = xp.abs(E_med) ** 2
     else:
-        val_f = xp.exp(1j * kz_med_xp * z_med)
-        val_b = xp.exp(-1j * kz_med_xp * z_med)
-        Ex_med = (val_f - xp.array(rho) * val_b) * xp.array(np.cos(theta_0))
-        Ez_med = -(val_f + xp.array(rho) * val_b) * xp.array(np.sin(theta_0))
+        Ex_med = (val_f + xp.array(rho) * val_b) * xp.array(np.cos(theta_0))
+        Ez_med = -(val_f - xp.array(rho) * val_b) * xp.array(np.sin(theta_0))
         field_med = xp.abs(Ex_med) ** 2 + xp.abs(Ez_med) ** 2
 
     # -- Layer fields (vectorized per layer on GPU) --
@@ -313,13 +319,17 @@ def _compute_field_profile(
     kz_sub_xp = xp.array(kz_sub)
     t_xp = xp.array(complex(t))
 
+    val = xp.exp(-1j * kz_sub_xp * dz_sub)
     if pol == "s":
-        E_sub = t_xp * xp.exp(1j * kz_sub_xp * dz_sub)
+        E_sub = t_xp * val
         field_sub = xp.abs(E_sub) ** 2
     else:
-        val = xp.exp(1j * kz_sub_xp * dz_sub)
-        Ex_sub = t_xp * xp.cos(xp.array(complex(all_theta[-1]))) * val
-        Ez_sub = -t_xp * xp.sin(xp.array(complex(all_theta[-1]))) * val
+        # t is the tangential (x) field amplitude at the exit interface;
+        # Ez follows from continuity of H_y: Ez = -Ex * sin(theta)/cos(theta).
+        cos_s = xp.array(complex(all_cos[-1]))
+        sin_s = xp.array(complex(sin_start / complex(N_substrate)))
+        Ex_sub = t_xp * val
+        Ez_sub = -t_xp * (sin_s / cos_s) * val
         field_sub = xp.abs(Ex_sub) ** 2 + xp.abs(Ez_sub) ** 2
 
     # Concatenate everything into final arrays

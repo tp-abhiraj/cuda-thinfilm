@@ -21,6 +21,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+cuda-thinfilm_revised_highlighted_v2.docx
 
 # Pytest & Linter caches
 .pytest_cache/

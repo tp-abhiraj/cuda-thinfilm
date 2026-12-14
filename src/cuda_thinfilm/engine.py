@@ -10,7 +10,7 @@ from cuda_thinfilm.exceptions import (
     InvalidLayerError,
     InvalidPolarizationError,
 )
-from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, cp, get_xp, to_numpy
+from cuda_thinfilm.gpu_utils import CUDA_AVAILABLE, _decaying_branch, cp, get_xp, to_numpy
 from cuda_thinfilm.typing import ArrayLike
 
 
@@ -337,7 +337,10 @@ class ThinFilmStack:
         from cuda_thinfilm.emt import apply_emt
         from cuda_thinfilm.materials import _CUSTOM_REGISTRY, Material, get_nk
 
-        xp = get_xp(self._use_cuda)
+        # Host-side preparation: the expanded stack is assembled with NumPy and moved to
+        # the device once (in _get_cached_optical_constants). Running these small per-layer
+        # operations on the GPU cost a kernel launch and a device-to-host copy per layer.
+        xp = np
 
         wls = self._wavelengths
         T = getattr(self, "_temperature", None)
@@ -350,6 +353,7 @@ class ThinFilmStack:
         N_substrate = n_sub - 1j * k_sub
 
         # Process layers
+        nk_memo: Dict[Any, Any] = {}
         N_layers = []
         thicknesses = []
         roughnesses = []
@@ -367,7 +371,15 @@ class ThinFilmStack:
                 alpha = mat_obj.thermal_expansion
                 T_ref = mat_obj.reference_temperature
 
-            n_l, k_l = get_nk(material, wls, temperature=T)
+            # Memoise dispersion look-ups within this call: a 500-layer (HL)^n
+            # stack contains only two distinct materials.
+            if isinstance(material, (str, int, float, complex, np.number)):
+                mat_key = ("v", type(material).__name__, material)
+            else:
+                mat_key = ("id", id(material))
+            if mat_key not in nk_memo:
+                nk_memo[mat_key] = get_nk(material, wls, temperature=T)
+            n_l, k_l = nk_memo[mat_key]
             P = layer.get("packing_density", 1.0)
             emt_model = layer.get("emt_model", "Lorentz-Lorenz")
             n_void = layer.get("n_void", 1.0)
@@ -618,6 +630,7 @@ class ThinFilmStack:
 
         sin_sub = sin_start / xp.asarray(N_substrate)
         cos_sub = xp.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(xp.asarray(N_substrate), cos_sub, xp)
         cos_med = xp.cos(theta_0)
 
         eta_med_s = self.admitt * xp.asarray(N_medium) * cos_med
@@ -788,6 +801,7 @@ class ThinFilmStack:
 
         sin_sub = N_med * sin_start / N_sub
         cos_sub = np.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(N_sub, cos_sub, np)
         cos_med = np.cos(theta_0)
 
         eta_sub_s = self.admitt * N_sub * cos_sub
@@ -917,6 +931,7 @@ class ThinFilmStack:
 
         sin_sub = N_med * sin_start / N_sub
         cos_sub = np.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(N_sub, cos_sub, np)
         cos_med = np.cos(theta_0)
 
         eta_sub_s = self.admitt * N_sub * cos_sub
@@ -1049,6 +1064,7 @@ class ThinFilmStack:
 
         sin_sub = (N_med[None, :] * sin_start) / N_sub[None, :]
         cos_sub = np.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(N_sub[None, :], cos_sub, np)
         cos_med = np.cos(theta_rad)[:, None]
 
         eta_sub_s = self.admitt * N_sub[None, :] * cos_sub
@@ -1097,6 +1113,7 @@ class ThinFilmStack:
         sin_start = xp.asarray(N_medium) * xp.sin(theta_0)
         sin_sub = sin_start / xp.asarray(N_substrate)
         cos_sub = xp.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(xp.asarray(N_substrate), cos_sub, xp)
         cos_med = xp.cos(theta_0)
 
         eta_med_s = self.admitt * xp.asarray(N_medium) * cos_med
@@ -1146,6 +1163,7 @@ class ThinFilmStack:
         sin_start = xp.sin(theta_rad)[:, None]
         sin_sub = (xp.asarray(N_medium)[None, :] * sin_start) / xp.asarray(N_substrate)[None, :]
         cos_sub = xp.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(xp.asarray(N_substrate)[None, :], cos_sub, xp)
         cos_med = xp.cos(theta_rad)[:, None]
 
         eta_med_s = self.admitt * xp.asarray(N_medium)[None, :] * cos_med
@@ -1215,6 +1233,7 @@ class ThinFilmStack:
         theta_0 = np.deg2rad(self._angle_deg)
         sin_sub = xp_eval.asarray(N_medium) * xp_eval.sin(theta_0) / xp_eval.asarray(N_substrate)
         cos_sub = xp_eval.sqrt(1.0 - sin_sub**2)
+        cos_sub = _decaying_branch(xp_eval.asarray(N_substrate), cos_sub, xp_eval)
         cos_med = xp_eval.cos(theta_0)
 
         eta_med_s = self.admitt * xp_eval.asarray(N_medium) * cos_med

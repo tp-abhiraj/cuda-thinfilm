@@ -75,6 +75,7 @@ def calculate_smatrix(
     for j in range(num_layers):
         N = N_lay[j]
         cos_term = xp.sqrt(N * N - (N_med * sin_start) ** 2)
+        cos_term = xp.where(xp.imag(cos_term) > 0.0, -cos_term, cos_term)
         eta_layers_s.append(admitt * cos_term)
         eta_layers_p.append(admitt * (N * N) / cos_term)
         cos_layers.append(cos_term)
@@ -117,6 +118,8 @@ def _get_admittance(N, sin_start, theta, admitt, xp):
         # Snell's law angle propagation
         sin_theta = sin_start / N
         cos_theta = xp.sqrt(1.0 - sin_theta**2)
+        q = N * cos_theta
+        cos_theta = xp.where(xp.imag(q) > 0.0, -cos_theta, cos_theta)
 
     eta_s = admitt * N * cos_theta
     eta_p = admitt * N / cos_theta

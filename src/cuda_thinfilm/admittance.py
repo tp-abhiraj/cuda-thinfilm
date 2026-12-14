@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from cuda_thinfilm.gpu_utils import _decaying_branch
+
 
 def calculate_admittance_locus(
     wavelength_nm: float,
@@ -55,6 +57,7 @@ def calculate_admittance_locus(
     # Substrate admittance
     sin_theta_sub = sin_start / N_substrate
     cos_theta_sub = np.sqrt(1.0 - sin_theta_sub**2)
+    cos_theta_sub = _decaying_branch(N_substrate, cos_theta_sub, np)
 
     if pol == "s":
         eta_sub = admitt * N_substrate * cos_theta_sub

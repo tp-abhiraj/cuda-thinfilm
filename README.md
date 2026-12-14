@@ -60,6 +60,44 @@ cd cuda-thinfilm
 pip install -e ".[dev]"
 ```
 
+### Installing from source in a virtual environment (recommended)
+A virtual environment keeps the package and its dependencies separate from other
+Python projects. Python 3.10 or newer is required.
+
+**Windows (PowerShell or Command Prompt)**
+```bat
+git clone https://github.com/tp-abhiraj/cuda-thinfilm.git
+cd cuda-thinfilm
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt          # CPU only
+:: or: pip install -r requirements-gpu.txt   (NVIDIA GPU; installs CuPy with its CUDA libraries)
+pip install -e .
+pytest -q
+```
+If PowerShell refuses to run the activation script, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt.
+
+**Linux / macOS**
+```bash
+git clone https://github.com/tp-abhiraj/cuda-thinfilm.git
+cd cuda-thinfilm
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt          # CPU only
+# or: pip install -r requirements-gpu.txt   (NVIDIA GPU; installs CuPy with its CUDA libraries)
+pip install -e .
+pytest -q
+```
+
+Check that the GPU backend is available:
+```bash
+python -c "from cuda_thinfilm.engine import CUDA_AVAILABLE; print('CUDA available:', CUDA_AVAILABLE)"
+```
+Leave the environment with `deactivate`. The `.venv` folder is ignored by git.
+
 ---
 
 ## Quick Start
@@ -107,6 +145,22 @@ Includes built-in analytical models for refractive indices:
 * **Cauchy:** $n(\lambda) = A + B/\lambda^2 + C/\lambda^4$ (wavelength in $\mu$m).
 * **Sellmeier:** $n^2(\lambda) = 1 + \sum \frac{B_i \lambda^2}{\lambda^2 - C_i}$.
 * **Drude (Metals):** $\varepsilon(\omega) = \varepsilon_{\infty} - \frac{\omega_p^2}{\omega^2 + i\gamma\omega}$.
+
+### Sign convention and branch rule
+Complex indices are written N = n - ik and plane waves as exp[i(wt - k0 q z)], with
+q = sqrt(N^2 - (N0 sin theta0)^2). In the semi-infinite exit medium the decaying branch
+Im(q) <= 0 is always selected (this matters beyond the critical angle, e.g. ATR /
+Kretschmann geometries). Inside finite layers the 2x2 characteristic matrix is even in q,
+so r and t do not depend on the branch there.
+
+### Reproducing the benchmarks
+```bash
+python benchmarks/benchmark_revision.py            # writes results_<host>.json and .md
+python benchmarks/benchmark_revision.py --quick    # smoke test
+```
+The script performs independent layer and wavelength scans, reports single-thread and
+all-core NumPy baselines, CUDA-event kernel time and end-to-end time, excludes and reports
+the first (cold) GPU call, and prints median and inter-quartile range over repeated runs.
 
 ### Coherence Models
 | Model | Status |

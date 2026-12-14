@@ -1,0 +1,105 @@
+{
+  "host": "Abhi",
+  "wavelengths": 1000,
+  "layers": 20,
+  "rows": [
+    {
+      "task": "A Local refinement (L-BFGS-B)",
+      "cpu_s": 3.957757700001821,
+      "cpu_runs": 3,
+      "cpu_info": {
+        "optimizer_iterations": 50,
+        "merit_calls": 58,
+        "designs_evaluated": 1218,
+        "final_merit": 0.05607932307449673
+      },
+      "gpu_s": 0.32023350000963546,
+      "gpu_runs": 3,
+      "gpu_info": {
+        "optimizer_iterations": 50,
+        "merit_calls": 57,
+        "designs_evaluated": 1197,
+        "final_merit": 0.05528426699278425
+      },
+      "speedup": 12.35897462283845
+    },
+    {
+      "task": "B Global search (differential evolution)",
+      "cpu_s": 41.95546349999495,
+      "cpu_runs": 1,
+      "cpu_info": {
+        "generations": 20,
+        "batched_calls": 21,
+        "designs_per_call": 300,
+        "spectra_evaluated": 6300,
+        "final_merit": 125.60181315365529
+      },
+      "gpu_s": 1.2168534999946132,
+      "gpu_runs": 3,
+      "gpu_info": {
+        "generations": 20,
+        "batched_calls": 21,
+        "designs_per_call": 300,
+        "spectra_evaluated": 6300,
+        "final_merit": 125.60181315365529
+      },
+      "speedup": 34.478648005023345
+    },
+    {
+      "task": "C Multi-angle search (0/20/40 deg, DE)",
+      "cpu_s": 67.63904189999448,
+      "cpu_runs": 1,
+      "cpu_info": {
+        "generations": 10,
+        "batched_calls": 11,
+        "designs_per_call": 300,
+        "spectra_evaluated": 9900,
+        "final_merit": 446.3955297912415
+      },
+      "gpu_s": 1.8269998999894597,
+      "gpu_runs": 3,
+      "gpu_info": {
+        "generations": 10,
+        "batched_calls": 11,
+        "designs_per_call": 300,
+        "spectra_evaluated": 9900,
+        "final_merit": 446.3955297912415
+      },
+      "speedup": 37.02191877535664
+    },
+    {
+      "task": "D Needle synthesis",
+      "cpu_s": 30.268092100013746,
+      "cpu_runs": 1,
+      "cpu_info": {
+        "needle_iterations": 2,
+        "final_merit": 0.009891713769069171,
+        "final_layers": 21
+      },
+      "gpu_s": 4.358507700002519,
+      "gpu_runs": 3,
+      "gpu_info": {
+        "needle_iterations": 5,
+        "final_merit": 0.028294987387444483,
+        "final_layers": 23
+      },
+      "speedup": 6.944599891379394
+    },
+    {
+      "task": "E Monte Carlo tolerance",
+      "cpu_s": 6.742737699998543,
+      "cpu_runs": 3,
+      "cpu_info": {
+        "samples": 1000,
+        "worst_case_error": 73.91660534074786
+      },
+      "gpu_s": 0.19116730001405813,
+      "gpu_runs": 3,
+      "gpu_info": {
+        "samples": 1000,
+        "worst_case_error": 77.81537460674983
+      },
+      "speedup": 35.27139683148056
+    }
+  ]
+}
