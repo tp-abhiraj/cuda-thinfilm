@@ -60,6 +60,44 @@ cd cuda-thinfilm
 pip install -e ".[dev]"
 ```
 
+### Installing from source in a virtual environment (recommended)
+A virtual environment keeps the package and its dependencies separate from other
+Python projects. Python 3.10 or newer is required.
+
+**Windows (PowerShell or Command Prompt)**
+```bat
+git clone https://github.com/tp-abhiraj/cuda-thinfilm.git
+cd cuda-thinfilm
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt          # CPU only
+:: or: pip install -r requirements-gpu.txt   (NVIDIA GPU; installs CuPy with its CUDA libraries)
+pip install -e .
+pytest -q
+```
+If PowerShell refuses to run the activation script, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt.
+
+**Linux / macOS**
+```bash
+git clone https://github.com/tp-abhiraj/cuda-thinfilm.git
+cd cuda-thinfilm
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt          # CPU only
+# or: pip install -r requirements-gpu.txt   (NVIDIA GPU; installs CuPy with its CUDA libraries)
+pip install -e .
+pytest -q
+```
+
+Check that the GPU backend is available:
+```bash
+python -c "from cuda_thinfilm.engine import CUDA_AVAILABLE; print('CUDA available:', CUDA_AVAILABLE)"
+```
+Leave the environment with `deactivate`. The `.venv` folder is ignored by git.
+
 ---
 
 ## Quick Start

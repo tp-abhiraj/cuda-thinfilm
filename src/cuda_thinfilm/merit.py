@@ -169,9 +169,26 @@ class MeritFunction:
             res = xp.zeros(num_designs, dtype=xp.float64)
             return res if keep_on_gpu else to_numpy(res)
 
-        R_batch, T_batch, A_batch = stack.calculate_batch_thickness(
-            thicknesses_matrix, keep_on_gpu=True
-        )
+        # Each target is evaluated at its own incidence angle and polarization, exactly as in
+        # the single-design path (SpectralTarget.evaluate). Spectra are computed once per
+        # distinct (angle, polarization) pair; the stack's private attributes are swapped
+        # temporarily so that the cached optical constants stay valid.
+        spectra = {}
+        for target in self.targets:
+            key = (
+                float(getattr(target, "angle_deg", stack._angle_deg)),
+                str(getattr(target, "polarization", stack._polarization)).lower(),
+            )
+            if key in spectra:
+                continue
+            saved = (stack._angle_deg, stack._polarization)
+            try:
+                stack._angle_deg, stack._polarization = key
+                spectra[key] = stack.calculate_batch_thickness(thicknesses_matrix, keep_on_gpu=True)
+            finally:
+                stack._angle_deg, stack._polarization = saved
+
+        R_batch = next(iter(spectra.values()))[0]
         xp = cp if (CUDA_AVAILABLE and isinstance(R_batch, cp.ndarray)) else np
 
         num_designs = R_batch.shape[0]
@@ -182,6 +199,11 @@ class MeritFunction:
         total_points = 0
 
         for target in self.targets:
+            key = (
+                float(getattr(target, "angle_deg", stack._angle_deg)),
+                str(getattr(target, "polarization", stack._polarization)).lower(),
+            )
+            R_batch, T_batch, A_batch = spectra[key]
             diff = target.evaluate_batch(stack, R_batch, T_batch, A_batch, xp=xp)
             abs_diff = xp.abs(diff)
             sq_diff = diff**2

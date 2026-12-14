@@ -1,0 +1,30 @@
+# Requirements for running cuda-thinfilm from a source checkout (CPU backend):
+# the library, the tests, the example/demonstration scripts and the benchmarks.
+#
+#   python -m venv .venv
+#   .venv\Scripts\activate          (Windows)   |   source .venv/bin/activate   (Linux/macOS)
+#   pip install -r requirements.txt
+#   pip install -e .
+#
+# For the GPU backend use requirements-gpu.txt instead.
+
+# core library
+numpy>=1.23
+scipy>=1.9
+pyyaml>=6.0
+
+# figures and plotting helpers (demonstration/, examples/, cuda_thinfilm.plotting)
+matplotlib>=3.7
+
+# test suite
+pytest>=7
+
+# optional: refractiveindex.info database (800+ materials; one test uses it)
+refractiveindex
+
+# optional: examples/device_detail.py (prints system RAM)
+psutil
+
+# benchmarks/benchmark_revision.py: compiled multi-core CPU baseline
+# (Numba does not yet support every new Python release; skipped there)
+numba>=0.59; python_version < "3.14"

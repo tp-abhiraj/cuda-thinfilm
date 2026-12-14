@@ -1,0 +1,12 @@
+# GPU backend (NVIDIA GPU with a recent driver).
+#
+#   pip install -r requirements-gpu.txt
+#   pip install -e .
+#
+# The [ctk] extra installs the CUDA 12 runtime libraries CuPy needs (cuBLAS, NVRTC, ...)
+# as pip packages inside the virtual environment, so no system-wide CUDA Toolkit is needed;
+# only the NVIDIA driver must be installed.
+# If you already have a matching system CUDA Toolkit, plain "cupy-cuda12x" (12.x) or
+# "cupy-cuda13x" (13.x) also works.
+-r requirements.txt
+cupy-cuda12x[ctk]>=14.0

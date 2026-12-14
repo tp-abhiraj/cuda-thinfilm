@@ -2,7 +2,23 @@
 
 ## 1.1.0 — manuscript revision
 
+### Performance
+- **Batched finite-difference gradients in local refinement.** For gradient-based
+  methods (L-BFGS-B by default), `optimize_stack` now evaluates the current design and
+  its N perturbed copies in one `MeritFunction.evaluate_batch` call, instead of N + 1
+  sequential calls. The step rule follows SciPy's 2-point default, so the optimizer takes
+  the same steps; refinement and the refinement stage of needle synthesis now benefit from
+  the GPU. `batched_gradient=False` restores SciPy's sequential differences. The result
+  reports `designs_evaluated` next to `nfev`.
+
 ### Physics fixes
+- **Batched merit evaluation ignored per-target angle and polarization.**
+  `MeritFunction.evaluate_batch`, used by differential evolution and needle synthesis,
+  computed every target at the stack's own angle and polarization, so multi-angle or
+  polarization-specific targets were silently evaluated at the stack's settings. It now
+  computes spectra once per distinct (angle, polarization) pair and matches the
+  single-design `evaluate()` to 1e-8 (regression test
+  `test_batched_merit_respects_target_angle_and_polarization`).
 - **Exit-medium branch rule.** The longitudinal factor q = N cos(theta) in the
   semi-infinite exit medium now always takes the decaying branch, Im(q) <= 0
   (convention N = n - ik, waves exp[i(wt - k0 q z)]). NumPy/CuPy return the principal

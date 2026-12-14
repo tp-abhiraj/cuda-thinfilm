@@ -337,7 +337,10 @@ class ThinFilmStack:
         from cuda_thinfilm.emt import apply_emt
         from cuda_thinfilm.materials import _CUSTOM_REGISTRY, Material, get_nk
 
-        xp = get_xp(self._use_cuda)
+        # Host-side preparation: the expanded stack is assembled with NumPy and moved to
+        # the device once (in _get_cached_optical_constants). Running these small per-layer
+        # operations on the GPU cost a kernel launch and a device-to-host copy per layer.
+        xp = np
 
         wls = self._wavelengths
         T = getattr(self, "_temperature", None)

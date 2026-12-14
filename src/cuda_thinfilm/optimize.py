@@ -9,6 +9,10 @@ from cuda_thinfilm.exceptions import InvalidLayerError, OptimizationTargetError
 from cuda_thinfilm.gpu_utils import get_xp
 
 
+_GRADIENT_METHODS = {"L-BFGS-B", "TNC", "SLSQP", "BFGS", "CG", "TRUST-CONSTR"}
+_REL_STEP = float(np.sqrt(np.finfo(float).eps))
+
+
 def optimize_stack(
     stack: Any,
     target_spectrum: Optional[Union[np.ndarray, List[float]]] = None,
@@ -47,6 +51,10 @@ def optimize_stack(
         Weights array for 'weighted_mse'.
     merit_function : MeritFunction, optional
         Custom MeritFunction containing multiple targets to optimize.
+    batched_gradient : bool, optional (keyword)
+        For gradient-based local methods (e.g. 'L-BFGS-B'), evaluate the finite-difference
+        gradient of all N thicknesses in one batched call (default True). Set False to use
+        SciPy's sequential finite differences.
 
     Returns
     -------
@@ -174,7 +182,39 @@ def optimize_stack(
         if options:
             minimize_kwargs["options"] = options
 
-        opt_res = minimize(objective, x0, method=method, bounds=bounds, **minimize_kwargs)
+        batched_gradient = bool(minimize_kwargs.pop("batched_gradient", True))
+        if (
+            batched_gradient
+            and "jac" not in minimize_kwargs
+            and str(method).upper() in _GRADIENT_METHODS
+        ):
+            # Forward-difference gradient evaluated in ONE batched call: the current design
+            # and its N perturbed copies are sent to MeritFunction.evaluate_batch together,
+            # instead of N+1 sequential single-design calls. Step sizes follow SciPy's
+            # default 2-point rule (h = sqrt(eps) * max(1, |x|)), with a backward step
+            # where the forward step would leave the bounds.
+            lb = np.array([-np.inf if b[0] is None else b[0] for b in bounds], dtype=float)
+            ub = np.array([np.inf if b[1] is None else b[1] for b in bounds], dtype=float)
+            counter = {"designs": 0}
+
+            def fun_and_grad(x):
+                x = np.asarray(x, dtype=float)
+                h = _REL_STEP * np.maximum(1.0, np.abs(x))
+                h = np.where(x + h > ub, -h, h)
+                batch = np.repeat(x[None, :], len(x) + 1, axis=0)
+                batch[1:][np.diag_indices(len(x))] += h
+                vals = np.asarray(objective(batch), dtype=float)
+                counter["designs"] += batch.shape[0]
+                f0 = float(vals[0])
+                dx = (x + h) - x  # actual representable step
+                return f0, (vals[1:] - f0) / dx
+
+            opt_res = minimize(
+                fun_and_grad, x0, method=method, bounds=bounds, jac=True, **minimize_kwargs
+            )
+            opt_res.designs_evaluated = counter["designs"]
+        else:
+            opt_res = minimize(objective, x0, method=method, bounds=bounds, **minimize_kwargs)
 
     optimized_x = opt_res.x
     for idx, t_opt in enumerate(optimized_x):
@@ -191,4 +231,5 @@ def optimize_stack(
         "message": str(opt_res.message),
         "nfev": int(getattr(opt_res, "nfev", -1)),
         "nit": int(getattr(opt_res, "nit", -1)),
+        "designs_evaluated": int(getattr(opt_res, "designs_evaluated", getattr(opt_res, "nfev", -1))),
     }
